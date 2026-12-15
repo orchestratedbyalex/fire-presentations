@@ -1,0 +1,335 @@
+/*! fire-presentations theme
+    name:  Blueprint
+    id:    blueprint
+    fonts: <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    An engineering drawing. Cyanotype blue with a two-weight drafting grid, condensed
+    capitals for lettering, and one pencil-yellow for annotations. Titles are measured with
+    dimension lines, the deck chrome is the drawing's title block, and section openers
+    flip to a whiteprint.
+*/
+@layer theme {
+  [data-theme="blueprint"] {
+    --bg: #0f3f94;
+    --fg: #eaf2ff;
+    --fg-dim: #b6ccf3;
+    --accent: #ffe36e;
+    --accent-fg: #0f3f94;
+    --line: rgba(234, 242, 255, 0.5);
+    --surface: rgba(234, 242, 255, 0.06);
+
+    --feature-bg: #eef3fa;
+    --feature-fg: #0f3f94;
+    --feature-dim: #3d5fa6;
+    --feature-accent: #0f3f94;
+    --feature-accent-fg: #eef3fa;
+    --feature-line: rgba(15, 63, 148, 0.55);
+    --feature-surface: rgba(15, 63, 148, 0.06);
+
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --font-body: 'Barlow', 'Helvetica Neue', sans-serif;
+    --font-label: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --display-size: 13.5;
+    --display-weight: 500;
+    --display-tracking: 0.004em;
+    --display-leading: 0.88;
+    --display-case: uppercase;
+    --title-size: 5.8;
+    --title-weight: 500;
+    --title-tracking: 0.012em;
+    --title-leading: 0.96;
+    --title-case: uppercase;
+    --statement-size: 7.6;
+    --quote-size: 7.2;
+    --stat-size: 15;
+
+    --lede-size: 1.8;
+    --body-size: 1.55;
+    --label-size: 0.85;
+    --label-weight: 400;
+    --label-tracking: 0.1em;
+    --label-case: uppercase;
+    --code-size: 1.2;
+
+    --radius: 0px;
+    --rule: max(1px, calc(var(--ub) * 0.09));
+    --frame: calc(var(--ub) * 1.8);
+    --grid-major: rgba(234, 242, 255, 0.13);
+    --grid-minor: rgba(234, 242, 255, 0.05);
+
+    --dur: 0.7s;
+    --stagger: 70ms;
+    --rise: 0px;
+  }
+
+  /* Drafting grid: a fine square every unit, a heavier one every five. */
+  [data-theme="blueprint"] .slide {
+    background:
+      linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / calc(var(--ub) * 5) calc(var(--ub) * 5),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / calc(var(--ub) * 5) calc(var(--ub) * 5),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / var(--ub) var(--ub),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / var(--ub) var(--ub),
+      var(--s-bg);
+  }
+  /* The drawing border, with centring marks on each edge. */
+  [data-theme="blueprint"] .slide::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--frame);
+    border: var(--rule) solid var(--s-line);
+    background:
+      linear-gradient(var(--s-fg), var(--s-fg)) center top / var(--rule) var(--ub),
+      linear-gradient(var(--s-fg), var(--s-fg)) center bottom / var(--rule) var(--ub),
+      linear-gradient(var(--s-fg), var(--s-fg)) left center / var(--ub) var(--rule),
+      linear-gradient(var(--s-fg), var(--s-fg)) right center / var(--ub) var(--rule);
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* The cover is drawn in blue; section openers are whiteprints. */
+  [data-theme="blueprint"] .slide--hero {
+    --s-bg: var(--bg);
+    --s-fg: var(--fg);
+    --s-dim: var(--fg-dim);
+    --s-accent: var(--accent);
+    --s-accent-fg: var(--accent-fg);
+    --s-line: var(--line);
+    --s-surface: var(--surface);
+  }
+  [data-theme="blueprint"] .slide--divider { --grid-major: rgba(15, 63, 148, 0.16); --grid-minor: rgba(15, 63, 148, 0.07); }
+
+  [data-theme="blueprint"] .slide :is(em):not(pre *) { font-style: normal; color: var(--s-accent); }
+  [data-theme="blueprint"] .slide--divider :is(em) { color: inherit; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+  [data-theme="blueprint"] .slide__kicker { color: var(--s-accent); }
+
+  /* Dimension lines: the cover headline is measured for height, every title for width. */
+  [data-theme="blueprint"] :is(.slide--hero, .slide--divider) .slide__display { position: relative; align-self: flex-start; }
+  [data-theme="blueprint"] .slide--hero .slide__lede { max-width: 26em; }
+  [data-theme="blueprint"] .slide--hero .slide__display::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * -2.6);
+    top: 0.1em;
+    bottom: 0.08em;
+    width: calc(var(--u) * 1.2);
+    color: var(--s-accent);
+    background:
+      linear-gradient(currentColor, currentColor) center / var(--rule) 100%,
+      linear-gradient(currentColor, currentColor) center top / 100% var(--rule),
+      linear-gradient(currentColor, currentColor) center bottom / 100% var(--rule);
+    background-repeat: no-repeat;
+  }
+  [data-theme="blueprint"] .slide__head .slide__title::after,
+  [data-theme="blueprint"] :is(.slide--hero, .slide--divider) .slide__display::after {
+    content: '';
+    display: block;
+    height: calc(var(--u) * 1.2);
+    margin-top: calc(var(--u) * 1.3);
+    color: var(--s-accent);
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% var(--rule),
+      linear-gradient(currentColor, currentColor) left center / var(--rule) 100%,
+      linear-gradient(currentColor, currentColor) right center / var(--rule) 100%;
+    background-repeat: no-repeat;
+  }
+  /* A datum target off to the right of the cover. */
+  [data-theme="blueprint"] .slide--hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--u) * 9);
+    bottom: calc(var(--u) * 8);
+    width: calc(var(--u) * 15);
+    aspect-ratio: 1;
+    border: var(--rule) dashed var(--s-line);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent calc(var(--u) * 3.4), var(--s-line) calc(var(--u) * 3.4) calc(var(--u) * 3.4 + var(--rule)), transparent calc(var(--u) * 3.4 + var(--rule) + 0.5px)),
+      linear-gradient(var(--s-line), var(--s-line)) center / 130% var(--rule) no-repeat,
+      linear-gradient(var(--s-line), var(--s-line)) center / var(--rule) 130% no-repeat;
+    outline: var(--rule) solid var(--s-line);
+    outline-offset: calc(var(--u) * 1.6);
+  }
+  /* Section callout: the number in a bubble, as on a section cut. */
+  [data-theme="blueprint"] .slide--divider[data-index]::after {
+    right: calc(var(--pad-x) + var(--u) * 2);
+    top: 50%;
+    bottom: auto;
+    width: calc(var(--u) * 22);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    border: var(--rule) solid var(--s-fg);
+    border-radius: 50%;
+    outline: var(--rule) dashed var(--s-line);
+    outline-offset: calc(var(--u) * 1.6);
+    font-size: calc(var(--u) * 16);
+    font-weight: 300;
+    line-height: calc(var(--u) * 21.4);
+    text-align: center;
+    color: var(--s-fg);
+    -webkit-text-stroke: 0;
+  }
+  [data-theme="blueprint"] .slide--divider .slide__display { max-width: 5.2em; font-size: calc(var(--u) * 11.5 * var(--k-display)); }
+
+  [data-theme="blueprint"] .list > li,
+  [data-theme="blueprint"] .agenda > li { border-top-style: dashed; }
+  [data-theme="blueprint"] .list > li:last-child,
+  [data-theme="blueprint"] .agenda > li:last-child { border-bottom-style: dashed; }
+  [data-theme="blueprint"] .list > li::before {
+    content: '+';
+    top: calc(var(--u) * 1.35);
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--s-accent);
+    font-family: var(--font-label);
+  }
+  [data-theme="blueprint"] .split__side .list > li::before { top: calc(var(--u) * 0.9); }
+  [data-theme="blueprint"] .agenda > li::before { color: var(--s-accent); }
+  [data-theme="blueprint"] .agenda__title { font-size: calc(var(--u) * 3.6); }
+
+  /* Each card is a detail view, lettered in a bubble. */
+  [data-theme="blueprint"] .cards { counter-reset: detail; }
+  [data-theme="blueprint"] .card { counter-increment: detail; position: relative; border-color: var(--s-line); }
+  [data-theme="blueprint"] .card::after {
+    content: counter(detail, upper-alpha);
+    position: absolute;
+    right: calc(var(--u) * 1.6);
+    top: calc(var(--u) * 1.6);
+    width: calc(var(--u) * 3);
+    border: var(--rule) solid var(--s-fg);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 1.7);
+    line-height: calc(var(--u) * 2.8);
+    text-align: center;
+  }
+  [data-theme="blueprint"] .card__tag { color: var(--s-accent); }
+  [data-theme="blueprint"] .card__title { font-size: calc(var(--u) * 3.6); }
+
+  /* The preferred option is hatched, the way a section through solid material is. */
+  [data-theme="blueprint"] .split__side { border-style: dashed; border-color: var(--s-line); }
+  [data-theme="blueprint"] .split__side--win {
+    --s-dim: var(--fg);
+    border: var(--rule) solid var(--s-fg);
+    background: repeating-linear-gradient(-45deg, rgba(234, 242, 255, 0.16) 0 var(--rule), transparent var(--rule) calc(var(--u) * 0.8)), rgba(234, 242, 255, 0.05);
+    color: var(--s-fg);
+  }
+  [data-theme="blueprint"] .split__side--win .split__tag { color: var(--s-accent); }
+  [data-theme="blueprint"] .split__side--win .list > li::before { background: none; color: var(--s-accent); }
+  [data-theme="blueprint"] .split__title { font-size: calc(var(--u) * 3.6); }
+
+  [data-theme="blueprint"] .stats { gap: calc(var(--u) * 3); }
+  [data-theme="blueprint"] .stat { padding: 0; border: 0; }
+  [data-theme="blueprint"] .stat__value { font-weight: 300; }
+  [data-theme="blueprint"] .stat__value::after {
+    content: '';
+    display: block;
+    height: calc(var(--u) * 1.1);
+    margin-top: calc(var(--u) * 0.9);
+    color: var(--s-accent);
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% var(--rule),
+      linear-gradient(currentColor, currentColor) left center / var(--rule) 100%,
+      linear-gradient(currentColor, currentColor) right center / var(--rule) 100%;
+    background-repeat: no-repeat;
+  }
+  [data-theme="blueprint"] .stat__label { margin-top: 0; font-size: calc(var(--u) * 1); color: var(--s-accent); }
+
+  [data-theme="blueprint"] .flow__node { border-color: var(--s-line); background: var(--s-surface); }
+  [data-theme="blueprint"] .flow__node::before {
+    width: 2.6em;
+    border: var(--rule) solid var(--s-fg);
+    border-radius: 50%;
+    line-height: calc(2.6em - var(--rule) * 2);
+    text-align: center;
+    letter-spacing: 0;
+    color: var(--s-fg);
+  }
+  [data-theme="blueprint"] .flow__node strong { font-size: calc(var(--u) * 3); }
+  [data-theme="blueprint"] .flow__node + .flow__node::after { background: var(--s-accent); }
+
+  [data-theme="blueprint"] .timeline { --dot: calc(var(--u) * 1.8); }
+  [data-theme="blueprint"] .timeline::before { background: var(--s-fg); height: var(--rule); top: calc(var(--dot) / 2); }
+  [data-theme="blueprint"] .timeline__item::before {
+    border: var(--rule) solid var(--s-fg);
+    background:
+      linear-gradient(var(--s-fg), var(--s-fg)) center / 100% var(--rule) no-repeat,
+      linear-gradient(var(--s-fg), var(--s-fg)) center / var(--rule) 100% no-repeat,
+      var(--s-bg);
+  }
+  [data-theme="blueprint"] .timeline__item.is-now::before { border-color: var(--s-accent); background: var(--s-accent); box-shadow: 0 0 0 calc(var(--u) * 0.5) var(--s-bg), 0 0 0 calc(var(--u) * 0.5 + var(--rule)) var(--s-accent); }
+  [data-theme="blueprint"] .timeline__item.is-now .timeline__when { color: var(--s-accent); }
+  [data-theme="blueprint"] .timeline__title { font-size: calc(var(--u) * 3); }
+
+  [data-theme="blueprint"] .table { border: var(--rule) solid var(--s-line); }
+  [data-theme="blueprint"] .table th,
+  [data-theme="blueprint"] .table td { padding-left: calc(var(--u) * 1.4); border-right: var(--rule) solid var(--s-line); color: var(--s-fg); }
+  [data-theme="blueprint"] .table thead th { border-bottom-color: var(--s-line); color: var(--s-accent); background: var(--s-surface); }
+  [data-theme="blueprint"] .slide :is(kbd) { border-width: var(--rule); border-color: var(--s-fg); border-radius: 0; background: none; }
+
+  [data-theme="blueprint"] .code { border-color: var(--s-line); background: rgba(4, 22, 66, 0.6); --code-k: var(--accent); --code-n: var(--accent); --code-s: #cfe0ff; --code-f: #fff; }
+  [data-theme="blueprint"] .slide :not(pre) > code { box-shadow: inset 0 0 0 var(--rule) var(--s-line); background: rgba(4, 22, 66, 0.5); }
+  [data-theme="blueprint"] .slide--divider :not(pre) > code { background: none; }
+
+  [data-theme="blueprint"] .quote { text-transform: uppercase; max-width: 13em; line-height: 0.98; }
+  [data-theme="blueprint"] .quote p::before,
+  [data-theme="blueprint"] .quote p::after { color: var(--s-accent); }
+  [data-theme="blueprint"] .statement { line-height: 0.98; max-width: 13em; }
+
+  [data-theme="blueprint"] .media { background: rgba(4, 22, 66, 0.55); border-right: var(--rule) solid var(--s-line); }
+  [data-theme="blueprint"] .media svg { stroke-width: 1.6; }
+  [data-theme="blueprint"] .media figcaption { background: var(--s-accent); color: var(--s-accent-fg); }
+
+  /* Lines are drawn, left to right. */
+  [data-theme="blueprint"] :is(.slide__display, .statement, .quote)[data-r] { transform: none; clip-path: inset(-0.2em 100% -0.4em -3em); }
+  [data-theme="blueprint"] .is-seen :is(.slide__display, .statement, .quote)[data-r] {
+    clip-path: inset(-0.2em -1em -0.4em -3em);
+    transition: clip-path 1.1s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i, 0) * var(--stagger));
+  }
+
+  /* The title block, bottom right, inside the drawing border. */
+  [data-theme="blueprint"] .ui { display: flex; align-items: flex-end; justify-content: flex-end; padding: var(--frame); }
+  [data-theme="blueprint"] :is(.ui__title, .ui__section, .ui__count) {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    max-width: calc(var(--ub) * 30);
+    height: calc(var(--ub) * 2.7);
+    margin-left: calc(var(--rule) * -1);
+    padding: 0 calc(var(--ub) * 1.2);
+    border: var(--rule) solid var(--ui-fg);
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--ui-fg);
+    background: var(--ui-bg);
+    opacity: 1;
+  }
+  [data-theme="blueprint"] :is(.ui__title, .ui__section, .ui__count)::before { opacity: 0.6; }
+  [data-theme="blueprint"] .ui__title::before { content: 'DWG'; }
+  [data-theme="blueprint"] .ui__section::before { content: 'SECT'; }
+  [data-theme="blueprint"] .ui__section:empty { display: none; }
+  [data-theme="blueprint"] .ui__count::before { content: 'SHEET'; }
+  [data-theme="blueprint"] .ui__count b { color: var(--ui-accent); }
+  [data-theme="blueprint"] .ui__progress { left: var(--frame); right: var(--frame); bottom: var(--frame); height: calc(var(--rule) * 3); background: none; }
+  [data-theme="blueprint"] .ui__hint { left: var(--pad-x); translate: none; bottom: calc(var(--frame) + var(--ub) * 1); }
+  [data-theme="blueprint"] .ui__rail { display: none; }
+
+  @media screen and (max-aspect-ratio: 5/6) {
+    [data-theme="blueprint"] .slide--hero::after { display: none; }
+    [data-theme="blueprint"] .slide--hero .slide__display::before { left: calc(var(--u) * -1.7); width: calc(var(--u) * 0.9); }
+    [data-theme="blueprint"] .slide--divider[data-index]::after {
+      top: calc(var(--pad-y) * 1.3);
+      translate: none;
+      width: calc(var(--u) * 16);
+      font-size: calc(var(--u) * 11);
+      line-height: calc(var(--u) * 15.4);
+    }
+    [data-theme="blueprint"] :is(.ui__title, .ui__section) { display: none; }
+  }
+}
