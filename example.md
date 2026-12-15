@@ -10,7 +10,7 @@ There are three ways to write a slide, and you can mix them freely:
 
 Slides are separated by `---` on a line of its own. Everything above the first `---` (this introduction) is ignored.
 
-The image slide near the end points at `./images/train-dashboard.png`, which doesn't exist. Swap in a picture of your own or delete that slide.
+The image slide near the end points at `./images/train-dashboard.png`, which isn't included. Until you put a picture there, that slide shows a placeholder.
 
 ---
 

@@ -483,7 +483,7 @@ layout: left
 - `layout: full` adds `is-full`: the picture fills the slide and the text sits over a scrim at the bottom.
 - `.media` takes an `<img>`, a `<video>` or an inline `<svg>`. Inline SVG that draws with `stroke="currentColor"` and fills accents with `style="fill:var(--s-accent)"` picks up the theme.
 - The caption is optional. Always write `alt` text.
-- Use the path from the source as written. If the file is missing, ask; do not substitute a stock photo.
+- Write the path exactly as the source has it. The assembler embeds the picture in the deck. If the file can't be found, the slide shows a labelled placeholder and the assembler prints a warning: tell the user, and never substitute a stock photo or a picture of your own.
 
 ## 14. quote
 
@@ -520,12 +520,14 @@ In a fence, a `notes:` field. In plain markdown, a line that starts with `Note:`
 
 ## From plain markdown to a layout
 
-When a slide has no fence, infer its layout from its shape. Slides are separated by `---` on its own line.
+When a slide has no fence, infer its layout from its shape. Slides are separated by `---` on its own line; a `---` inside a fenced code block is code, not a slide break.
+
+Under a heading, the first short paragraph becomes the lede and the rest becomes the body.
 
 | The slide contains | Layout |
 |---|---|
 | A single `#` heading, optionally one line under it | hero (first and last slide) or divider (anywhere else) |
-| A single sentence and nothing else | statement |
+| A short paragraph and nothing else: no heading, up to about 25 words | statement |
 | A `##` heading with bullets or a paragraph | content |
 | A `##` heading with a numbered list of short items, early in the deck | agenda |
 | A `##` heading with 2 to 4 `###` sub-headings, each with a line of text | cards |
