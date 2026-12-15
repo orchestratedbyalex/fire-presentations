@@ -1,0 +1,182 @@
+/*! fire-presentations theme
+    name:  Brutalist Monochrome
+    id:    brutalist
+    fonts: <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+
+    Pure black and white, no accent colour. One family, Archivo, pushed to both ends of its
+    width axis: ultra-condensed for anything loud, expanded for anything small.
+    Emphasis is inversion. Motion is a hard cut.
+*/
+@layer theme {
+  [data-theme="brutalist"] {
+    --bg: #fff;
+    --fg: #000;
+    --fg-dim: #000;
+    --accent: #000;
+    --accent-fg: #fff;
+    --line: #000;
+    --surface: transparent;
+
+    --feature-bg: #000;
+    --feature-fg: #fff;
+    --feature-dim: #fff;
+    --feature-accent: #fff;
+    --feature-accent-fg: #000;
+    --feature-line: #fff;
+    --feature-surface: transparent;
+
+    --font-display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+    --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --font-label: var(--font-body);
+
+    --display-size: 13.4;
+    --display-weight: 900;
+    --display-tracking: -0.012em;
+    --display-leading: 0.83;
+    --display-case: uppercase;
+    --display-stretch: 62%;
+    --title-size: 6.6;
+    --title-weight: 900;
+    --title-tracking: -0.005em;
+    --title-leading: 0.9;
+    --title-case: uppercase;
+    --statement-size: 9.4;
+    --quote-size: 9;
+    --stat-size: 16;
+
+    --lede-size: 1.8;
+    --body-weight: 450;
+    --label-size: 0.9;
+    --label-weight: 650;
+    --label-tracking: 0.05em;
+    --label-case: uppercase;
+    --label-stretch: 125%;
+
+    --radius: 0px;
+    --side-cols: repeat(2, minmax(0, 1fr));
+    --rule: max(2px, calc(var(--ub) * 0.24));
+
+    --dur: 1ms;
+    --stagger: 70ms;
+    --rise: 0px;
+  }
+
+  /* Emphasis is inversion, never italics or colour. */
+  [data-theme="brutalist"] .slide :is(em, mark):not(pre *) {
+    font-style: normal;
+    padding: 0 0.12em;
+    background: var(--s-fg);
+    color: var(--s-bg);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  [data-theme="brutalist"] .slide__lede { color: var(--s-fg); max-width: 30em; }
+
+  /* Labels sit in boxes. */
+  [data-theme="brutalist"] :is(.slide__kicker, .card__tag, .split__tag) {
+    align-self: flex-start;
+    padding: 0.5em 0.8em 0.45em;
+    background: var(--s-fg);
+    color: var(--s-bg);
+  }
+  [data-theme="brutalist"] .slide__meta { gap: 0; }
+  [data-theme="brutalist"] .slide__meta span {
+    padding: 0.7em 1.1em 0.62em;
+    border: var(--rule) solid currentColor;
+    margin-right: calc(var(--rule) * -1);
+    color: var(--s-fg);
+  }
+
+  /* Hero and divider: everything hangs off one heavy rule, anchored low. */
+  [data-theme="brutalist"] :is(.slide--hero, .slide--divider) {
+    justify-content: flex-end;
+    gap: calc(var(--u) * 1.7);
+  }
+  [data-theme="brutalist"] :is(.slide--hero, .slide--divider) .slide__display {
+    padding-top: calc(var(--u) * 1.9);
+    border-top: calc(var(--u) * 0.9) solid currentColor;
+  }
+  [data-theme="brutalist"] .slide--divider[data-index]::after {
+    right: var(--pad-x);
+    top: calc(var(--pad-y) * 0.82);
+    bottom: auto;
+    font-size: calc(var(--u) * 20);
+    font-stretch: 62%;
+    line-height: 0.74;
+    color: var(--s-fg);
+    -webkit-text-stroke: 0;
+  }
+
+  /* Content slides: the title sits on a heavy rule. */
+  [data-theme="brutalist"] .slide__head .slide__title {
+    padding-top: calc(var(--u) * 1.4);
+    border-top: calc(var(--u) * 0.55) solid currentColor;
+  }
+  [data-theme="brutalist"] .list > li::before {
+    top: calc(var(--u) * 1.35 + 0.3em);
+    width: calc(var(--u) * 0.9);
+    height: calc(var(--u) * 0.9);
+  }
+  [data-theme="brutalist"] .list > li { font-weight: 600; }
+
+  [data-theme="brutalist"] .cards { gap: 0; }
+  [data-theme="brutalist"] .card { margin-right: calc(var(--rule) * -1); }
+  [data-theme="brutalist"] .card__title { font-size: calc(var(--u) * 4.4); line-height: 0.92; }
+  [data-theme="brutalist"] .card__body { color: var(--s-fg); }
+
+  [data-theme="brutalist"] .split { gap: 0; }
+  [data-theme="brutalist"] .split__title { font-size: calc(var(--u) * 3.8); line-height: 0.92; }
+  [data-theme="brutalist"] .split__side { padding: calc(var(--u) * 2.2); }
+  [data-theme="brutalist"] .split__side--win .split__tag { background: var(--s-bg); color: var(--s-fg); }
+
+  [data-theme="brutalist"] .stat { border-left-width: var(--rule); }
+  [data-theme="brutalist"] .stat__label { margin-top: 0; font-size: calc(var(--u) * var(--label-size)); }
+
+  [data-theme="brutalist"] .flow { --flow-gap: calc(var(--u) * 3); }
+  [data-theme="brutalist"] .flow__node::before {
+    align-self: flex-start;
+    padding: 0.35em 0.7em 0.3em;
+    background: var(--s-fg);
+    color: var(--s-bg);
+    font-weight: 700;
+  }
+  [data-theme="brutalist"] .flow__node { padding: calc(var(--u) * 1.3); }
+  [data-theme="brutalist"] .flow__node strong { font-size: calc(var(--u) * 2.5); }
+  [data-theme="brutalist"] .flow__node + .flow__node::after { height: calc(var(--u) * 1.4); }
+
+  [data-theme="brutalist"] .timeline { --dot: calc(var(--u) * 1.6); }
+  [data-theme="brutalist"] .timeline::before { background: var(--s-fg); top: calc(var(--dot) / 2 - var(--rule) / 2); height: var(--rule); }
+  [data-theme="brutalist"] .timeline__item::before { border-radius: 0; border-width: var(--rule); }
+  [data-theme="brutalist"] .timeline__item.is-now::before { background: var(--s-fg); border-color: var(--s-fg); outline: var(--rule) solid var(--s-fg); outline-offset: var(--rule); }
+  [data-theme="brutalist"] .timeline__title { font-size: calc(var(--u) * 3.4); }
+  [data-theme="brutalist"] .timeline__when { font-weight: 800; }
+
+  [data-theme="brutalist"] .agenda__title { font-size: calc(var(--u) * 4.2); line-height: 0.95; }
+  [data-theme="brutalist"] .table td { color: var(--s-fg); }
+  [data-theme="brutalist"] .table tbody th { font-weight: 800; }
+
+  [data-theme="brutalist"] .code { background: var(--s-fg); color: var(--s-bg); --s-dim: var(--s-bg); --s-line: var(--s-bg); }
+  [data-theme="brutalist"] .code :is(.k, .f) { color: inherit; font-weight: 700; }
+  [data-theme="brutalist"] .code .c { opacity: 0.6; }
+  [data-theme="brutalist"] .code pre mark { background: var(--s-bg); color: var(--s-fg); box-shadow: none; }
+  [data-theme="brutalist"] .slide :not(pre) > code { background: var(--s-fg); color: var(--s-bg); box-shadow: none; }
+
+  [data-theme="brutalist"] .media { background: var(--s-fg); color: var(--s-bg); --s-accent: var(--bg); }
+  [data-theme="brutalist"] .media svg rect[style] { fill: none !important; stroke: currentColor; stroke-width: 3; }
+  [data-theme="brutalist"] .quote { line-height: 0.92; max-width: 11em; }
+  [data-theme="brutalist"] .quote__by strong { padding: 0.5em 0.8em 0.45em; background: var(--s-fg); color: var(--s-bg); }
+  [data-theme="brutalist"] .quote__by { align-items: center; color: var(--s-fg); }
+  [data-theme="brutalist"] .statement { line-height: 0.9; max-width: 11em; }
+
+  /* The big type slams in: a stepped shutter instead of an eased wipe. */
+  [data-theme="brutalist"] .is-seen :is(.slide__display, .statement, .quote)[data-r] {
+    transition-duration: 0.35s;
+    transition-timing-function: steps(4, end);
+  }
+
+  [data-theme="brutalist"] .ui__progress { height: calc(var(--ub) * 0.7); background: none; border-top: var(--rule) solid var(--ui-fg); box-sizing: content-box; }
+  [data-theme="brutalist"] .ui__progress i { transition: none; }
+  [data-theme="brutalist"] .ui__dot { border-radius: 0; transition: none; }
+  [data-theme="brutalist"] .ui__count { color: var(--ui-fg); font-weight: 800; bottom: calc(var(--ub) * 3.2); }
+  [data-theme="brutalist"] .ui__section { color: var(--ui-fg); }
+}

@@ -1,111 +1,135 @@
 ---
 name: fire-presentations
-description: Use when the user asks to create a presentation, slide deck, or workshop slides from a markdown file — generates a standalone scrolling HTML deck with hero/section/content layouts, keyboard nav, and a user-selected visual style
+description: Use when the user asks to create a presentation, slide deck, talk or workshop slides from a markdown file or an outline. Produces one self-contained scrolling HTML deck with 14 layouts, a visual theme the user picks from ten, keyboard navigation, an overview grid, speaker notes and PDF export.
 ---
 
 # Fire Presentations
 
-Generate a single-file HTML slide deck from a markdown source. Scrolling, viewport-fit, zero build step, deployable anywhere.
+Turn a markdown file into a single HTML slide deck. The deck is one file with no build step: open it in a browser and present.
 
-## When the user invokes this skill, follow this workflow EXACTLY
+You write the slides. The engine (`template.html`) and the look (`themes/<id>.css`) already exist and are copied in, never rewritten.
 
-### Step 1 — Locate the source markdown
+## Files in this skill
 
-If the user passed a file path as an argument, use it. Otherwise ask:
-> Which markdown file should I use as the source? (e.g., `./presentation.md`)
-
-If the file does not exist, offer to scaffold one from `example.md` in this skill's directory.
-
-### Step 2 — Read and parse the markdown
-
-Read the file. Use the convention in `slide-types.md` to detect slide boundaries and infer each slide's type. If the markdown uses plain structure (no explicit fenced blocks), infer:
-- H1 alone on a slide → **hero**
-- H1 + "LECTURE N" or similar → **section-divider**
-- H2 + bullet list or short body → **content**
-- Two columns separated by `||` or explicit left/right blocks → **split**
-- Everything else → **content**
-
-Count the total slides. This becomes the "X / Y" counter.
-
-### Step 3 — Ask the user to pick a visual style
-
-Present the 5 presets from `styles.md` verbatim in a numbered list, plus a custom option. Example phrasing:
-
-> Pick a visual style for your deck:
-> 1. **Brutalist Monochrome** — Stark black & white, Inter, sharp edges, industrial
-> 2. **Editorial Serif** — Warm paper, Playfair Display, elegant magazine feel
-> 3. **Terminal Retro** — Dark background, bright green JetBrains Mono, retro-futuristic
-> 4. **Sunset Magazine** — Warm peach/coral gradients, Instrument Serif, vibrant
-> 5. **Midnight Galaxy** — Deep violet/indigo, Space Grotesk, glowing accents
-> 6. **Custom** — describe your own colors and typography
-
-Wait for the user's selection.
-
-### Step 4 — Confirm output path and tone
-
-Default output path: `./slides/<source-basename>.html`. Ask:
-> I'll save to `<default path>`. OK, or pick another location?
-
-Optionally also ask about tone/density (default: balanced):
-> Any tone preference? (e.g., "technical", "playful", "formal" — or skip)
-
-### Step 5 — Generate the HTML
-
-Write ONE self-contained HTML file using:
-- The base engine structure from `template.html`
-- The chosen style preset's CSS variables from `styles.md`
-- Per-slide layouts from `slide-types.md`
-
-**Non-negotiable engine requirements:**
-- `scroll-snap-type: y mandatory` on `.deck`, `scroll-snap-align: start` on each `.slide`
-- Each slide exactly `100dvh` tall
-- Keyboard nav: ←/→/Space/PgUp/PgDn/Home/End
-- IntersectionObserver-driven `.visible` class for reveal animations
-- Side nav dots (current slide = accent color)
-- "N / total" counter (bottom-left or bottom-right per style)
-- `@media (prefers-reduced-motion: reduce)` disables animations
-- Responsive: single-column on `max-width: 900px`
-- Only Google Fonts as external dep — nothing else
-
-**Slide composition rules:**
-- Vary layouts across consecutive slides — never three hero slides in a row, never three centered-content slides in a row. Alternate centered / left-heavy / split / full-bleed.
-- At least one section-divider between major content groups.
-- Hero and section-divider slides use full-bleed backgrounds (gradients or large display type).
-- Content slides have breathable padding (`clamp(40px, 6vh, 80px) clamp(60px, 8vw, 120px)`).
-
-### Step 6 — Preview and report
-
-If the Puppeteer MCP is available in the current session:
-1. Navigate to `file://<output path>`
-2. Screenshot slide 1 (the hero)
-3. Scroll to a middle content slide and screenshot
-4. Scroll to the last slide and screenshot
-
-Report the output path and a one-line summary (slide count, style used).
-
-If Puppeteer is not available, just report the path and suggest: `open <path>`.
-
-## Supporting Files
-
-- `styles.md` — 5 distinct style presets with full CSS variable blocks
-- `slide-types.md` — Layout patterns and HTML fragments for each slide type
-- `template.html` — Base engine scaffold (JS + scroll-snap + chrome)
-- `example.md` — Sample markdown input demonstrating all slide types
-
-## Red Flags — Stop and ask
-
-- Markdown has fewer than 3 slides → ask if the user really wants a deck
-- No title/H1 anywhere → ask for a title
-- User picks Terminal Retro but wants a serif display font → clarify which wins
-- The markdown contains code blocks → confirm the style preset supports code (Terminal Retro and Brutalist do; Editorial Serif and Sunset Magazine need mono font added)
-
-## Common Mistakes
-
-| Mistake | Fix |
+| File | What it is |
 |---|---|
-| Writing a React/Next.js app | Single HTML file only. No build step. |
-| Using PPTX-style fixed 1920×1080 slides | Use `100dvh` + `clamp()` everywhere. |
-| Hard-coding colors instead of CSS variables | All colors come from the chosen preset's `:root` block. |
-| Omitting the keyboard nav JS | Copy the full SlideEngine from `template.html` verbatim. |
-| Adding heavy JS libraries | Vanilla JS only. No React, no build step. |
-| Skipping the accessibility fallback | `prefers-reduced-motion` MUST disable all animations. |
+| `template.html` | The engine: layout CSS, deck UI and script, with five markers to fill |
+| `themes/<id>.css` | Ten themes. Each is one self-contained block of CSS with its font link in the header |
+| `styles.md` | The theme catalog: what each one looks like and suits, and how to write a custom theme |
+| `slide-types.md` | The 14 layouts: HTML pattern, markdown syntax and content limits for each |
+| `example.md` | A sample source file that uses every layout |
+| `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck |
+| `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all ten with a picker) |
+
+## Workflow
+
+### 1. Find the source
+
+Use the path the user gave. If they gave none, ask which markdown file to use. If they have no file yet, offer to scaffold one from `example.md`, or to draft the deck from a topic they describe.
+
+### 2. Read it and plan the slides
+
+Read the source and `slide-types.md`. Split the source into slides at `---` lines, then give each slide one of the 14 layouts: use the `:::type` fence if there is one, otherwise infer from the structure (the mapping table is in `slide-types.md`).
+
+Before writing any HTML, write the plan as a short list: slide number, layout, headline. Check it against the composition rules below and fix it there, where changes are cheap.
+
+### 3. Ask for a theme
+
+Read `styles.md`. Offer the ten themes with their one-line descriptions, plus "custom". Say which one or two you would pick for this content and why, in a sentence. Wait for the answer.
+
+1. **Brutalist Monochrome** — pure black and white, huge condensed type, hard cuts
+2. **Editorial Serif** — salmon newsprint and cobalt ink, set like a magazine
+3. **Terminal Retro** — green phosphor terminal with a status bar and typed headlines
+4. **Sunset Magazine** — grainy dusk sky, serif italics, soft white cards
+5. **Midnight Galaxy** — deep space, slow aurora, thin type on glass
+6. **Spec Sheet** — grey hardware manual, safety orange, dot-matrix numbers
+7. **Riso Print** — overprinted blue, pink and yellow, stuck on like stickers
+8. **Blueprint** — cyanotype drafting grid, dimension lines, title block
+9. **Anamorphic** — letterboxed film frame, teal and amber grade, lens flare
+10. **Metro Line** — transit signage, a coloured line per section, route-map progress
+
+For a custom look, follow "Writing your own theme" in `styles.md`.
+
+### 4. Confirm where it goes
+
+Default output: `./slides/<source-basename>.html`. Tell the user the path and let them change it.
+
+### 5. Write the slides, then assemble
+
+Write only the slide sections, one `<section class="slide slide--TYPE">` per slide, using the patterns in `slide-types.md` exactly. Save them to a temporary file, for example `./slides/.<basename>.slides.html`.
+
+Then assemble with the script:
+
+```bash
+node <this-skill-dir>/scripts/assemble.mjs \
+  --theme <id> --title "<deck title>" \
+  --slides ./slides/.<basename>.slides.html \
+  --out ./slides/<basename>.html
+```
+
+Delete the temporary slides file afterwards.
+
+**If Node is not available**, assemble by hand. Copy `template.html` to the output path with a shell copy (do not retype it), then use Edit to replace the five markers:
+
+| Marker | Replace with |
+|---|---|
+| `__THEME_ID__` | the theme id, such as `riso` |
+| `__DECK_TITLE__` | the deck title |
+| the `<!-- __FONT_LINK__ ... -->` comment | the `<link ...>` line from the header of `themes/<id>.css` |
+| the `/* __THEME_CSS__ ... */` comment | the entire contents of `themes/<id>.css` |
+| the `<!-- __SLIDES__ ... -->` comment | your slide sections |
+
+### 6. Check it and report
+
+If a browser tool is available (Playwright, Puppeteer or a browser MCP), open the file and screenshot the first slide, one dense middle slide and the last slide. Look for text that is clipped, overlapping or very small, and fix the slide content rather than the CSS.
+
+Report the output path, the slide count and the theme, and mention the keys: arrows or space to move, `O` for the overview, `N` for speaker notes, `F` for fullscreen, `Ctrl/⌘ P` to save a PDF.
+
+## Composition rules
+
+A deck is read from the back of a room. These rules are what keep it legible.
+
+**One idea per slide.** If a slide needs two headlines, it is two slides.
+
+**Headlines say the point.** "Latency dropped 40% after the cache" beats "Performance results". Sentence case, no full stop.
+
+**Respect the limits.** Each layout has a maximum in `slide-types.md` (five bullets, four cards, five flow steps and so on). When the source has more, split it across slides or cut. The engine shrinks type on a slide that overflows, but that is a safety net: a slide that needs it is too full.
+
+**Vary the rhythm.** Never use the same layout three times in a row. Open with a hero, put a divider before each major part, and close on a hero, quote or statement.
+
+**Pick the layout that matches the content's shape:**
+
+- parallel items → cards
+- a sequence of steps → diagram
+- things that happen over time → timeline
+- two options weighed against each other → split
+- a handful of numbers → stats
+- rows and columns → table
+- one sentence worth a whole slide → statement
+
+**Kickers are optional.** A kicker is the small line above a headline. Add one only when it tells the audience something the headline does not. The deck frame already shows the current section, so do not repeat it.
+
+**Use emphasis once.** Wrap at most one phrase per headline in `<em>`. Each theme renders it differently (italic, inverse, highlighter, colour), so never style it yourself.
+
+**Number only real sequences.** Flow steps, agenda items and sections are numbered by the engine. Do not add "01 / 02 / 03" to cards or bullets that have no order.
+
+**Write speaker notes when the source has them.** Lines the author marked as notes go in `<aside class="notes">` inside the slide. They never show on the slide.
+
+## Do not
+
+| Mistake | Do this instead |
+|---|---|
+| Retyping or editing `template.html` or a theme file | Copy them in untouched; put slide-specific tweaks in an inline `style` or a `<style>` block after the theme |
+| Hard-coding colours or font sizes on slides | Use the layout classes; the theme supplies every colour and size |
+| Mixing two themes, or pasting part of one | One theme per deck, pasted whole |
+| Inventing new slide classes | Use the 14 layouts; for something unusual, use `content` with plain HTML inside `slide__body` |
+| Adding libraries, frameworks or a build step | Vanilla HTML only. The theme's Google Fonts link is the single external request |
+| Fixed pixel sizes | Sizes are in stage units, `calc(var(--u) * n)`, so the deck scales on any screen |
+| Leaving placeholder text or lorem ipsum | Every word comes from the source or the user |
+
+## Stop and ask when
+
+- the source has fewer than three slides' worth of content
+- there is no title anywhere
+- the source mentions images you cannot find at the given paths
+- the user's request for a custom look conflicts with a theme they also named

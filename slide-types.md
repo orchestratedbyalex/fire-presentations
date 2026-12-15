@@ -1,205 +1,548 @@
-# Slide Types
+# Slide types
 
-Seven layout patterns. Each is a single `<section class="slide slide--TYPE">` block with predictable structure. Mix these across a deck for compositional variety.
+Fourteen layouts. Each slide is one `<section class="slide slide--TYPE">` and nothing else: no wrappers, no inline colours, no sizes. The same markup works in every theme.
 
-## Type 1: hero
+**Parts every layout shares**
 
-Full-viewport centered title. Use for the opening slide, mid-deck resets, and closers.
+| Element | Class | Notes |
+|---|---|---|
+| Kicker | `slide__kicker` | Optional small line above a headline. Leave it out unless it adds information |
+| Display headline | `slide__display` | The very large one. Hero and divider only |
+| Title | `slide__title` | The headline of every other slide |
+| Lede | `slide__lede` | One or two sentences under a headline |
+| Head | `slide__head` | Wraps kicker, title and lede on content-style slides |
+| Speaker notes | `<aside class="notes">` | Optional, last child of the section. Never shown on the slide |
+
+Inline formatting inside any text: `<em>` for the one phrase to stress, `<strong>`, `<code>`, `<kbd>`, `<a>`.
+
+Section attributes you may set: `data-section="Name"` (overrides the section name shown in the deck frame from this slide on) and `data-tone="base"` or `data-tone="feature"` (forces the plain or the title-slide colour scheme).
+
+---
+
+## 1. hero
+
+The opening slide, and usually the closing one.
+
+**Limits:** headline up to 6 words. Lede up to 25 words. Up to 4 meta items.
+
+```
+:::hero
+kicker: fire-presentations
+title: Markdown in. / A deck out.
+lede: A Claude Code skill that turns one markdown file into one HTML file.
+meta: 14 layouts | 10 themes | No build step
+:::
+```
 
 ```html
-<section class="slide slide--hero">
-  <p class="hero__eyebrow reveal">brand.wordmark</p>
-  <h1 class="slide__display reveal">The Big Title</h1>
-  <p class="slide__subtitle reveal">Supporting one-liner that expands on the title.</p>
-  <p class="hero__meta reveal">APRIL 2026 · LOCATION</p>
+<section class="slide slide--hero" data-section="Introduction">
+  <p class="slide__kicker">fire-presentations</p>
+  <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
+  <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file.</p>
+  <p class="slide__meta"><span>14 layouts</span><span>10 themes</span><span>No build step</span></p>
 </section>
 ```
 
-**Styling tips:**
-- Center everything: `justify-content: center; align-items: center; text-align: center;`
-- Background: `var(--hero-bg)`. Text: `var(--hero-text)`.
-- Display size: `clamp(56px, 10vw, 128px)`, `font-weight: var(--display-weight)`, `letter-spacing: var(--letter-tight)`.
-- Eyebrow (brand/wordmark) above the title in smaller muted type.
-- Meta line below in `font-family: var(--font-mono); letter-spacing: 2.5px; text-transform: uppercase;` in `var(--hero-accent)`.
+A `/` in a fenced title is a line break (`<br>`). Each meta item is its own `<span>`; never join them with dots or dashes, the theme separates them.
 
-## Type 2: section-divider
+## 2. divider
 
-Transition between major parts of the deck. Big title with optional tag and background flair.
+Opens a major part of the talk. Sections are a real sequence, so number them with `data-index`.
+
+**Limits:** headline up to 6 words. Lede up to 20 words.
+
+```
+:::divider
+kicker: Part one
+title: Write it like a README
+lede: Plain markdown is enough.
+:::
+```
 
 ```html
-<section class="slide slide--divider">
-  <div class="divider__tag reveal">LECTURE 2</div>
-  <h1 class="slide__display reveal">Building the Thing</h1>
-  <p class="slide__subtitle reveal">The shape of what we'll ship tonight.</p>
+<section class="slide slide--divider" data-index="1">
+  <p class="slide__kicker">Part one</p>
+  <h2 class="slide__display">Write it like a README</h2>
+  <p class="slide__lede">Plain markdown is enough.</p>
 </section>
 ```
 
-**Styling tips:**
-- Same centered layout as hero, slightly less dramatic type (`clamp(48px, 8vw, 104px)`).
-- A small pill tag ("LECTURE N" or "PART II") above the title in accent color.
-- Optional: giant faded outline number in the background (`position: absolute; opacity: 0.08; font-size: 24vw;`).
-- Consider a dramatic variant: full-bleed abstract SVG pattern or CSS gradient background.
+The divider's headline becomes the section name in the deck frame for the slides that follow.
 
-## Type 3: content
+## 3. statement
 
-The workhorse slide. Section label + heading + body (paragraph or bullets).
+One sentence that deserves the whole slide.
+
+**Limits:** up to 20 words.
+
+```
+:::statement
+text: A talk should be a *file* you can open anywhere, not a project you have to build.
+:::
+```
+
+```html
+<section class="slide slide--statement">
+  <p class="statement">A talk should be a <em>file</em> you can open anywhere, not a project you have to build.</p>
+</section>
+```
+
+## 4. content
+
+The workhorse: a headline with bullets or a short paragraph beside it.
+
+**Limits:** up to 5 bullets of up to 12 words each, or one paragraph of up to 50 words.
+
+```
+:::content
+heading: The skill reads structure, so you don't mark up slides
+lede: Separate slides with a line of three dashes.
+
+- A heading on its own becomes a title slide
+- A heading with bullets becomes a content slide
+:::
+```
 
 ```html
 <section class="slide slide--content">
-  <div class="reveal">
-    <div class="slide__label">Section Label</div>
-    <h2 class="slide__heading">Your heading goes here</h2>
-    <p class="slide__subheading">A short paragraph that expands on the heading in one or two sentences.</p>
+  <header class="slide__head">
+    <h2 class="slide__title">The skill reads structure, so you don't mark up slides</h2>
+    <p class="slide__lede">Separate slides with a line of three dashes.</p>
+  </header>
+  <div class="slide__body">
+    <ul class="list">
+      <li>A heading on its own becomes a title slide</li>
+      <li>A heading with bullets becomes a content slide</li>
+    </ul>
   </div>
-  <ul class="slide__bullets reveal">
-    <li>Bullet point one</li>
-    <li>Bullet point two</li>
-    <li>Bullet point three</li>
-  </ul>
 </section>
 ```
 
-**Styling tips:**
-- Left-aligned. `justify-content: center;` but content is left-aligned within.
-- Heading: `clamp(36px, 5.5vw, 76px); font-weight: var(--heading-weight);`.
-- Label: small-caps mono type, 12–13px, letter-spacing 2.5px, color `var(--accent)`.
-- Subheading: `clamp(18px, 2vw, 24px)`, `color: var(--text-dim)`, `max-width: 640px`.
+- Use `<ol class="list">` when the order matters; the engine numbers it.
+- A bullet may carry a second, smaller line: `<li>Main point<small>Supporting detail</small></li>`.
+- For a paragraph instead of a list, put `<p>` elements in `slide__body`.
+- With no `slide__body` the head runs full width. Add `is-stack` to the section to put the body under the head instead of beside it.
 
-## Type 4: cards
+## 5. agenda
 
-Multiple parallel items — facilitators, features, principles. Usually 2–4 cards.
+The outline of the talk, or of one part of it.
+
+**Limits:** 3 to 6 items.
+
+```
+:::agenda
+heading: What this deck covers
+- Writing slides in markdown | 6 slides
+- What the engine does | 5 slides
+:::
+```
+
+```html
+<section class="slide slide--agenda">
+  <header class="slide__head">
+    <h2 class="slide__title">What this deck covers</h2>
+  </header>
+  <ol class="agenda">
+    <li><span class="agenda__title">Writing slides in markdown</span><span class="agenda__note">6 slides</span></li>
+    <li><span class="agenda__title">What the engine does</span><span class="agenda__note">5 slides</span></li>
+  </ol>
+</section>
+```
+
+The note (a duration, a speaker, a slide count) is optional.
+
+## 6. cards
+
+Parallel items with no order: options, people, principles.
+
+**Limits:** 2 to 4 cards. Title up to 4 words, body up to 20.
+
+```
+:::cards
+heading: Three ways to write the same deck
+
+[Card]
+tag: Simplest
+title: Plain markdown
+body: Headings, bullets and quotes. The skill infers every layout.
+
+[Card]
+tag: Most control
+title: Fenced blocks
+body: Name the layout and fill in its fields.
+:::
+```
 
 ```html
 <section class="slide slide--cards">
-  <div class="reveal">
-    <div class="slide__label">Your Team</div>
-    <h2 class="slide__heading">Three People, One Mission</h2>
-  </div>
-  <div class="cards-grid reveal">
+  <header class="slide__head">
+    <h2 class="slide__title">Three ways to write the same deck</h2>
+  </header>
+  <div class="cards">
     <article class="card">
-      <div class="card__media"><!-- avatar, icon, or illustration --></div>
-      <h3 class="card__title">Title</h3>
-      <div class="card__badge">Role</div>
-      <p class="card__body">Short bio or description.</p>
+      <p class="card__tag">Simplest</p>
+      <h3 class="card__title">Plain markdown</h3>
+      <p class="card__body">Headings, bullets and quotes. The skill infers every layout.</p>
     </article>
-    <!-- repeat 2–3 more times -->
+    <!-- one <article class="card"> per card -->
   </div>
 </section>
 ```
 
-**Styling tips:**
-- `display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(16px, 2vw, 32px);`.
-- Cards: `background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(24px, 3vh, 40px);`.
-- Badges: small pill `background: var(--accent); color: contrasting text; padding: 5px 12px; border-radius: 999px;`.
-- Keep card count 2–4 for clarity; 5+ feels cluttered.
+The tag is optional. The engine sets the column count from the number of cards.
 
-## Type 5: split
+## 7. split
 
-Two-column comparison. Before/after, problem/solution, now/future.
+Two things weighed against each other: before and after, problem and fix, them and us.
+
+**Limits:** each side has a title of up to 5 words and either 3 bullets or 25 words.
+
+```
+:::split
+heading: What changes when the deck is a file
+
+left_tag: Slide software
+left_title: A document you export
+left:
+- Lives inside one app
+- Breaks when a font is missing
+
+right_tag: fire-presentations
+right_title: A page you open
+right:
+- Runs in any browser
+- One file to email or host
+
+footer: Optional punchline under both.
+:::
+```
 
 ```html
 <section class="slide slide--split">
-  <div class="reveal">
-    <div class="slide__label">Section Label</div>
-    <h2 class="slide__heading">The Comparison</h2>
+  <header class="slide__head">
+    <h2 class="slide__title">What changes when the deck is a file</h2>
+  </header>
+  <div class="split">
+    <div class="split__side">
+      <p class="split__tag">Slide software</p>
+      <h3 class="split__title">A document you export</h3>
+      <ul class="list">
+        <li>Lives inside one app</li>
+        <li>Breaks when a font is missing</li>
+      </ul>
+    </div>
+    <div class="split__side split__side--win">
+      <p class="split__tag">fire-presentations</p>
+      <h3 class="split__title">A page you open</h3>
+      <ul class="list">
+        <li>Runs in any browser</li>
+        <li>One file to email or host</li>
+      </ul>
+    </div>
   </div>
-  <div class="split-grid reveal">
-    <div class="split-col split-col--a">
-      <h3 class="split__title">Left Title</h3>
-      <p class="split__body">Left-side body text.</p>
-    </div>
-    <div class="split-divider">
-      <!-- optional center element: pill, icon, arrow, "TODAY" marker -->
-    </div>
-    <div class="split-col split-col--b">
-      <h3 class="split__title">Right Title</h3>
-      <p class="split__body">Right-side body text — usually the "after" / winning side.</p>
-    </div>
-  </div>
-  <p class="split__footer reveal">Optional punchline below the comparison.</p>
+  <p class="slide__foot">Optional punchline under both.</p>
 </section>
 ```
 
-**Styling tips:**
-- `display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(24px, 3vw, 48px);`.
-- Visually emphasize the "winning" side: border, background tint, stronger accent color.
-- Center element is optional — can be a pill ("TODAY"), an arrow icon, or a subtle vertical divider line.
-- On mobile (`max-width: 900px`), collapse to a single column stacked.
+- `split__side--win` marks the side the talk argues for. Use it on at most one side; leave it off for a neutral comparison.
+- A side may hold a `<p>` instead of a list.
+- For a marker between the sides ("vs", "then"), add `<div class="split__mid">vs</div>` between the two.
 
-## Type 6: diagram
+## 8. stats
 
-Visual flow or relationship map. Arrows, nodes, pipelines.
+A few numbers that carry the argument.
+
+**Limits:** 2 to 4 stats. Value up to 5 characters.
+
+```
+:::stats
+heading: What you get out of the box
+
+[Stat]
+value: 14
+label: Layouts
+note: From title slides to code and tables
+
+[Stat]
+value: 99.9
+unit: %
+label: Uptime
+:::
+```
+
+```html
+<section class="slide slide--stats">
+  <header class="slide__head">
+    <h2 class="slide__title">What you get out of the box</h2>
+  </header>
+  <div class="stats">
+    <div class="stat">
+      <p class="stat__value">14</p>
+      <p class="stat__label">Layouts</p>
+      <p class="stat__note">From title slides to code and tables</p>
+    </div>
+    <div class="stat">
+      <p class="stat__value">99.9<small>%</small></p>
+      <p class="stat__label">Uptime</p>
+    </div>
+  </div>
+</section>
+```
+
+Units go in `<small>` inside the value. The note is optional.
+
+## 9. diagram
+
+A process: steps in order, joined by arrows the engine draws.
+
+**Limits:** 3 to 5 steps. Name up to 2 words, description up to 6.
+
+```
+:::diagram
+heading: From markdown to stage in five steps
+steps:
+- Read | Parse the markdown file
+- Plan | Pick a layout for each slide
+- Present | Open it in a browser
+:::
+```
 
 ```html
 <section class="slide slide--diagram">
-  <div class="reveal">
-    <div class="slide__label">The Flow</div>
-    <h2 class="slide__heading">How It Works</h2>
+  <header class="slide__head">
+    <h2 class="slide__title">From markdown to stage in five steps</h2>
+  </header>
+  <div class="flow">
+    <div class="flow__node"><strong>Read</strong><small>Parse the markdown file</small></div>
+    <div class="flow__node"><strong>Plan</strong><small>Pick a layout for each slide</small></div>
+    <div class="flow__node"><strong>Present</strong><small>Open it in a browser</small></div>
   </div>
-  <div class="flow reveal">
-    <div class="flow__node">Input</div>
-    <svg class="flow__arrow" viewBox="0 0 32 16"><path d="M2 8 L30 8 M22 2 L30 8 L22 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-    <div class="flow__node">Process</div>
-    <svg class="flow__arrow"><!-- same --></svg>
-    <div class="flow__node">Output</div>
-  </div>
-  <p class="slide__caption reveal">Optional explanatory caption.</p>
 </section>
 ```
 
-**Styling tips:**
-- For horizontal flow: `display: flex; align-items: center; gap: 16px; justify-content: center;` on `.flow`.
-- Nodes: boxes or pill shapes with `background: var(--surface); border: 1.5px solid var(--accent);`.
-- Arrows: inline SVG with `stroke: var(--accent)`.
-- For richer diagrams (network, branching), use a full SVG with `viewBox="0 0 1200 560"`.
+Do not add arrows or numbers; they are drawn for you. For a diagram that is not a straight line (a tree, a cycle, an architecture), use an `image` slide with an inline `<svg>` that draws with `stroke="currentColor"`.
 
-## Type 7: quote
+## 10. timeline
 
-Centered pull quote. Use sparingly — one or two per deck max.
+Things that happen over time: a schedule, a roadmap, a history.
+
+**Limits:** 3 to 5 points. Title up to 4 words, body up to 10.
+
+```
+:::timeline
+heading: A thirty-minute talk, paced
+
+[Point]
+when: 0:00
+title: Open
+body: A title slide, then one statement.
+
+[Point]
+when: 0:12
+title: Show the work
+body: Code, diagrams and numbers.
+now: yes
+:::
+```
+
+```html
+<section class="slide slide--timeline">
+  <header class="slide__head">
+    <h2 class="slide__title">A thirty-minute talk, paced</h2>
+  </header>
+  <ol class="timeline">
+    <li class="timeline__item">
+      <p class="timeline__when">0:00</p>
+      <h3 class="timeline__title">Open</h3>
+      <p>A title slide, then one statement.</p>
+    </li>
+    <li class="timeline__item is-now">
+      <p class="timeline__when">0:12</p>
+      <h3 class="timeline__title">Show the work</h3>
+      <p>Code, diagrams and numbers.</p>
+    </li>
+  </ol>
+</section>
+```
+
+`is-now` highlights one point (where we are today, the step being discussed). It is optional.
+
+## 11. table
+
+Rows and columns.
+
+**Limits:** up to 6 rows and 4 columns. Cells up to 6 words.
+
+```
+:::table
+heading: Keys worth knowing
+
+| Key | What it does |
+|---|---|
+| `→` `Space` | Next slide |
+| `O` | Overview of every slide |
+:::
+```
+
+```html
+<section class="slide slide--table">
+  <header class="slide__head">
+    <h2 class="slide__title">Keys worth knowing</h2>
+  </header>
+  <table class="table">
+    <thead>
+      <tr><th>Key</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><th><kbd>&rarr;</kbd> <kbd>Space</kbd></th><td>Next slide</td></tr>
+      <tr><th><kbd>O</kbd></th><td>Overview of every slide</td></tr>
+    </tbody>
+  </table>
+</section>
+```
+
+The first cell of each body row is a `<th>`. Add `class="is-hl"` to any cell worth highlighting.
+
+## 12. code
+
+A short piece of code with a headline beside it.
+
+**Limits:** up to 14 lines of up to 56 characters. Longer code is cut to the part that matters.
+
+````
+:::code
+heading: When the layout matters, name it
+lede: A fenced block picks the layout and fills in its fields.
+file: talk.md
+highlight: 4
+
+```yaml
+:::stats
+heading: What you get out of the box
+
+[Stat]
+value: 14
+```
+:::
+````
+
+```html
+<section class="slide slide--code">
+  <header class="slide__head">
+    <h2 class="slide__title">When the layout matters, name it</h2>
+    <p class="slide__lede">A fenced block picks the layout and fills in its fields.</p>
+  </header>
+  <figure class="code">
+    <figcaption class="code__bar">talk.md</figcaption>
+<pre><code><span class="k">:::stats</span>
+<span class="f">heading</span>: What you get out of the box
+
+<mark><span class="k">[Stat]</span></mark>
+<span class="f">value</span>: <span class="n">14</span></code></pre>
+  </figure>
+</section>
+```
+
+- Start `<pre>` at the left margin: whitespace inside it is kept.
+- Escape `<`, `>` and `&` in the code.
+- Colour tokens by hand with five classes, and only the ones that help: `k` keyword, `f` function or key name, `s` string, `n` number, `c` comment.
+- Wrap a whole line in `<mark>` to highlight it.
+- Add `is-stack` to the section when the code is wide and should sit under the headline.
+
+## 13. image
+
+A picture with a headline. The picture bleeds off the edge of the slide.
+
+**Limits:** headline up to 8 words. Lede up to 30.
+
+```
+:::image
+heading: It scales like a stage, not a web page
+lede: Every size is a fraction of the screen.
+src: ./stage.jpg
+alt: The same slide on three screens
+caption: One slide, three screens
+layout: left
+:::
+```
+
+```html
+<section class="slide slide--image">
+  <figure class="media">
+    <img src="./stage.jpg" alt="The same slide on three screens">
+    <figcaption>One slide, three screens</figcaption>
+  </figure>
+  <header class="slide__head">
+    <h2 class="slide__title">It scales like a stage, not a web page</h2>
+    <p class="slide__lede">Every size is a fraction of the screen.</p>
+  </header>
+</section>
+```
+
+- `layout: right` adds `is-flip` to the section (picture on the right).
+- `layout: full` adds `is-full`: the picture fills the slide and the text sits over a scrim at the bottom.
+- `.media` takes an `<img>`, a `<video>` or an inline `<svg>`. Inline SVG that draws with `stroke="currentColor"` and fills accents with `style="fill:var(--s-accent)"` picks up the theme.
+- The caption is optional. Always write `alt` text.
+- Use the path from the source as written. If the file is missing, ask; do not substitute a stock photo.
+
+## 14. quote
+
+Someone else's words. One or two per deck.
+
+**Limits:** up to 30 words.
+
+```
+:::quote
+text: If it needs a build step, it isn't a slide.
+by: Design note
+role: fire-presentations
+:::
+```
 
 ```html
 <section class="slide slide--quote">
-  <div class="quote__mark reveal">"</div>
-  <blockquote class="reveal">
-    What we build, we teach. What we teach, we build better.
-  </blockquote>
-  <cite class="reveal">— attribution</cite>
+  <blockquote class="quote"><p>If it needs a build step, it isn't a slide.</p></blockquote>
+  <p class="quote__by"><strong>Design note</strong><span>fire-presentations</span></p>
 </section>
 ```
 
-**Styling tips:**
-- Centered everything. Large serif/italic type for the quote: `clamp(28px, 4.5vw, 56px); font-style: italic; line-height: 1.3;`.
-- Giant faded quote mark behind: `position: absolute; top: 10%; left: 8%; font-size: 20vw; opacity: 0.06; color: var(--accent);`.
-- Citation in small-caps mono: `font-family: var(--font-mono); letter-spacing: 2px; text-transform: uppercase; margin-top: 32px;`.
+Do not type quotation marks; the theme adds them. Only attribute a quote to a real person when the source does.
 
-## Markdown → slide type mapping
+---
 
-When parsing the source markdown, use this mapping:
+## Speaker notes
 
-| Markdown structure | Slide type |
+In a fence, a `notes:` field. In plain markdown, a line that starts with `Note:` or an HTML comment beginning `<!-- notes:`. Either way they become the last child of the section:
+
+```html
+<aside class="notes"><p>Pause here. Ask who has lost a deck to a missing font.</p></aside>
+```
+
+## From plain markdown to a layout
+
+When a slide has no fence, infer its layout from its shape. Slides are separated by `---` on its own line.
+
+| The slide contains | Layout |
 |---|---|
-| `:::hero` fence block | hero |
-| `:::divider` fence block | section-divider |
-| `:::content` fence block | content |
-| `:::cards` fence block (plus nested `[Card]` markers) | cards |
-| `:::split` fence block (with `left_*` and `right_*` keys) | split |
-| `:::diagram` fence block (with a list of nodes) | diagram |
-| `:::quote` fence block | quote |
-| H1 alone on a slide (no body) | hero |
-| H1 + 1-line body | section-divider |
-| H2 + bullet list | content |
-| Plain paragraph only | content |
-| `> quoted block` alone | quote |
+| A single `#` heading, optionally one line under it | hero (first and last slide) or divider (anywhere else) |
+| A single sentence and nothing else | statement |
+| A `##` heading with bullets or a paragraph | content |
+| A `##` heading with a numbered list of short items, early in the deck | agenda |
+| A `##` heading with 2 to 4 `###` sub-headings, each with a line of text | cards |
+| Two columns separated by a `\|\|` line | split |
+| A `##` heading with bullets shaped like `**42%** label` | stats |
+| A `##` heading with a list whose items are joined by `->` or `→` | diagram |
+| A `##` heading with bullets that each start with a date or time | timeline |
+| A `##` heading with a markdown table | table |
+| A `##` heading with a fenced code block | code |
+| A `##` heading with an image | image |
+| A blockquote on its own, with `— name` on the last line | quote |
 
-## Compositional variety (must follow)
+When a slide fits two rows, prefer the more specific one. When it fits none, use content.
 
-Plan the deck sequence before writing HTML. Never:
-- 3 hero/divider slides in a row
-- 3 centered-content slides in a row
-- 5+ slides with the same layout pattern back-to-back
+## Planning the sequence
 
-Always:
-- Start with hero
-- Insert a section-divider between major content groups
-- Intersperse split/diagram/cards with plain content
-- End with hero, quote, or a strong CTA content slide
+- Open with a hero. Close with a hero, a quote or a statement.
+- Put a divider before each major part and give them `data-index="1"`, `"2"` and so on.
+- Never use the same layout three times in a row.
+- A deck of more than eight slides should use at least five different layouts.

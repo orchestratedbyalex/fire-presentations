@@ -1,218 +1,150 @@
-# Style Presets
+# Themes
 
-Five drop-in style presets. Each is a complete CSS variable block + font import. Pick one, paste into the template's `:root`, and every slide picks up the look.
+Ten themes. Each lives in `themes/<id>.css` as one self-contained block: a header comment with the Google Fonts link, a set of variables, and the CSS that gives the theme its character. The slide markup never changes between themes, so switching is a matter of swapping that one block.
 
-Every preset provides:
-- `--bg` — base background
-- `--surface` — card/elevated surface
-- `--text` — primary text
-- `--text-dim` — secondary text
-- `--accent` — primary accent (labels, active dot)
-- `--accent-2` — secondary accent (quotes, badges)
-- `--border` — subtle dividers
-- `--hero-bg` — dramatic background for hero/divider slides (can be gradient)
-- `--font-display` — for big display headings
-- `--font-body` — for body text
-- `--font-mono` — for code or small-caps labels
+A theme is more than a palette. Each one has an idea that shapes how lists, cards, numbers and the deck frame are drawn. Pick by the idea, not the colour.
 
----
+| # | Theme | id | In one line | Works well for |
+|---|---|---|---|---|
+| 1 | Brutalist Monochrome | `brutalist` | Pure black and white, huge condensed type, hard cuts | Manifestos, keynotes, opinionated technical talks |
+| 2 | Editorial Serif | `editorial` | Salmon newsprint and cobalt ink, set like a magazine | Essays, research, design reviews, anything with an argument |
+| 3 | Terminal Retro | `terminal` | Green phosphor terminal with a status bar and typed headlines | CLI tools, infrastructure, security, developer tooling |
+| 4 | Sunset Magazine | `sunset` | Grainy dusk sky, serif italics, soft white cards | Brand and product stories, community talks, workshops |
+| 5 | Midnight Galaxy | `galaxy` | Deep space, slow aurora, thin type on glass | AI and research talks, vision decks, launches |
+| 6 | Spec Sheet | `spec` | Grey hardware manual, safety orange, dot-matrix numbers | Product specs, engineering reviews, metrics-heavy decks |
+| 7 | Riso Print | `riso` | Overprinted blue, pink and yellow, stuck on like stickers | Creative work, meetups, education, anything playful |
+| 8 | Blueprint | `blueprint` | Cyanotype drafting grid, dimension lines, title block | Architecture and systems design, roadmaps, planning |
+| 9 | Anamorphic | `anamorphic` | Letterboxed film frame, teal and amber grade, lens flare | Storytelling, case studies, launch films, closing keynotes |
+| 10 | Metro Line | `metro` | Transit signage, a coloured line per section, route-map progress | Onboarding, process and how-to talks, multi-part workshops |
 
-## 1. Brutalist Monochrome
+## What each theme does
 
-**Vibe:** industrial, uncompromising, editorial. Think Kanye album cover meets Swiss design manual.
-**Best for:** technical keynotes, research talks, manifesto-style decks.
-**Font pairing:** Inter (display + body) + JetBrains Mono (labels).
+### 1. Brutalist Monochrome · `brutalist`
 
-```css
-/* <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"> */
-:root {
-  --bg: #F4F4F2;
-  --surface: #FFFFFF;
-  --surface-2: #E8E8E4;
-  --text: #0A0A0A;
-  --text-dim: #555555;
-  --accent: #0A0A0A;
-  --accent-2: #FF3B30;
-  --border: rgba(10, 10, 10, 0.12);
-  --hero-bg: #0A0A0A;
-  --hero-text: #F4F4F2;
-  --hero-accent: #FF3B30;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --display-weight: 900;
-  --heading-weight: 800;
-  --body-weight: 400;
-  --letter-tight: -3px;
-  --radius: 0;
-}
-```
+No accent colour at all: only `#000` and `#fff`. One family, Archivo, pushed to both ends of its width axis, ultra-condensed for anything loud and expanded for anything small. Emphasis is inversion (a black box with white type). Title slides hang from one heavy rule. Nothing fades; type arrives in a stepped shutter.
 
-**Hero slide treatment:** black bg, cream text, red accent line. Display text is `clamp(56px, 11vw, 140px)`, weight 900, letter-spacing -3px. No rounded corners anywhere.
+*Fonts:* Archivo (variable width and weight).
 
----
+### 2. Editorial Serif · `editorial`
 
-## 2. Editorial Serif
+A printed magazine. Salmon newsprint, blue-black ink and cobalt as the second colour; covers and section openers are printed solid cobalt. Newsreader sets everything, with old-style figures and italics used the way a magazine uses them. Cards become columns divided by hairlines, section numbers are large italic numerals, and the deck frame is a running head and folio.
 
-**Vibe:** printed magazine, thoughtful, warm. Think *The New Yorker* crossed with a design journal.
-**Best for:** essays, storytelling, design reviews, research summaries.
-**Font pairing:** Playfair Display (display) + Inter (body) + JetBrains Mono (labels).
+*Fonts:* Newsreader, Schibsted Grotesk, IBM Plex Mono.
 
-```css
-/* <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"> */
-:root {
-  --bg: #FAF6EE;
-  --surface: #FFFFFF;
-  --surface-2: #F1ECE0;
-  --text: #1A1714;
-  --text-dim: #6B645A;
-  --accent: #A0522D;       /* sienna */
-  --accent-2: #3E5C4A;     /* forest */
-  --border: rgba(26, 23, 20, 0.12);
-  --hero-bg: radial-gradient(ellipse at 30% 40%, #F5EBD6 0%, #EADFC4 60%, #D9CAA8 100%);
-  --hero-text: #1A1714;
-  --hero-accent: #A0522D;
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --display-weight: 900;
-  --heading-weight: 700;
-  --body-weight: 400;
-  --letter-tight: -1px;
-  --radius: 12px;
-}
-```
+### 3. Terminal Retro · `terminal`
 
-**Hero slide treatment:** warm cream gradient bg, serif display italic for drama (`font-style: italic` on an accent word). Use small-caps JetBrains Mono for metadata.
+A working terminal rather than a neon poster. The deck frame is a tmux-style status bar, cards are panes with their tag set into the border, comparisons are shown as a diff (`-` in amber, `+` in green), and headlines type themselves out in VT323 with a block cursor. Green phosphor for text, amber for whatever is active, faint scanlines over everything.
 
----
+*Fonts:* VT323, JetBrains Mono.
 
-## 3. Terminal Retro
+### 4. Sunset Magazine · `sunset`
 
-**Vibe:** CRT monitor, hacker console, retro-futuristic. Think *Mr. Robot* title cards.
-**Best for:** CLI tools, systems talks, security research, dev tooling.
-**Font pairing:** JetBrains Mono everywhere + Space Grotesk for the occasional display hit.
+The last hour of light. Title slides are a grainy dusk-to-peach sky with the sun low on the horizon; inside pages are warm paper with soft white cards and pill-shaped labels. Instrument Serif sets every headline, and its italic takes over on section openers and quotes.
 
-```css
-/* <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"> */
-:root {
-  --bg: #0B0F0A;
-  --surface: #121A10;
-  --surface-2: #1A2418;
-  --text: #C7F284;
-  --text-dim: #7A9A5C;
-  --accent: #9BFF3C;
-  --accent-2: #FFB84D;     /* amber glow */
-  --border: rgba(155, 255, 60, 0.15);
-  --hero-bg: radial-gradient(ellipse at 50% 60%, #0F1D0B 0%, #070B06 100%);
-  --hero-text: #C7F284;
-  --hero-accent: #9BFF3C;
-  --font-display: 'Space Grotesk', 'JetBrains Mono', monospace;
-  --font-body: 'JetBrains Mono', monospace;
-  --font-mono: 'JetBrains Mono', monospace;
-  --display-weight: 700;
-  --heading-weight: 700;
-  --body-weight: 400;
-  --letter-tight: -1px;
-  --radius: 4px;
-  --glow: 0 0 24px rgba(155, 255, 60, 0.35);
-}
-```
+*Fonts:* Instrument Serif, Instrument Sans, JetBrains Mono.
 
-**Hero slide treatment:** dark green-black bg. Display heading gets `text-shadow: 0 0 12px var(--accent);`. Blinking cursor `▊` at end of title (CSS animation). Scanline overlay via `background-image: repeating-linear-gradient(0deg, rgba(155,255,60,0.02) 0, rgba(155,255,60,0.02) 1px, transparent 1px, transparent 3px);` on hero.
+### 5. Midnight Galaxy · `galaxy`
 
----
+Deep space, lit from far away. Title slides carry a slowly drifting aurora and a single orbit with a planet on it; everything else is glass over a quiet starfield. Sora is set thin and large, small print reads like telemetry, and big type resolves out of a blur as if focus were being pulled.
 
-## 4. Sunset Magazine
+*Fonts:* Sora, Martian Mono.
 
-**Vibe:** warm, generous, optimistic. Think Kinfolk meets a late summer evening.
-**Best for:** lifestyle, product pitches, brand presentations, creative workshops.
-**Font pairing:** Instrument Serif (display) + Inter (body) + JetBrains Mono (labels).
+### 6. Spec Sheet · `spec`
+
+The manual that ships in the box with good hardware. Anodised grey, black hairlines, one safety orange, and orange floods for title slides. Numbers are set in Doto, a dot-matrix face. Every measure of progress is a ruler: stats sit under tick marks, the timeline is a scale, and the progress bar is graduated.
+
+*Fonts:* Geist, Geist Mono, Doto.
+
+### 7. Riso Print · `riso`
+
+A two-drum risograph zine. There is no black: everything is printed in blue, fluorescent pink and yellow on uncoated paper, and where inks overlap they multiply. Headlines are slightly out of register, cards are stickers pressed on at an angle, and each kind of slide gets its own flood of colour. Paper grain sits over the whole sheet.
+
+*Fonts:* Bricolage Grotesque, Space Mono.
+
+### 8. Blueprint · `blueprint`
+
+An engineering drawing. Cyanotype blue with a two-weight drafting grid, condensed capitals for lettering, and one pencil yellow for annotations. Titles are measured with dimension lines, cards are lettered detail views, the preferred side of a comparison is hatched, and the deck frame is the drawing's title block. Section openers flip to a whiteprint.
+
+*Fonts:* Barlow Condensed, Barlow, IBM Plex Mono.
+
+### 9. Anamorphic · `anamorphic`
+
+A deck that looks like a film. Every slide is letterboxed, the picture is graded teal in the shadows and amber in the light, and title cards carry a blue anamorphic flare. Titles are wide-tracked capitals in Jost; everything under them is Cormorant Garamond, with the cover's lede set like a subtitle. Sections are chapter cards with roman numerals, and film grain flickers over the frame.
+
+*Fonts:* Jost, Cormorant Garamond, IBM Plex Mono.
+
+### 10. Metro Line · `metro`
+
+Transit signage. Title slides are black station signs, every section rides its own coloured line, and the dots down the right edge are a route map of the deck. Lists become the stops on a line, timelines become a line with an interchange at the current stop, tables are timetables, and the quote slide is a caution notice.
+
+*Fonts:* Overpass, Overpass Mono.
+
+## Using a theme
+
+`scripts/assemble.mjs --theme <id>` does all of this for you. By hand:
+
+1. Set `data-theme="<id>"` on the `<html>` element.
+2. Paste the `<link>` from the theme file's header into `<head>`, replacing the font-link marker.
+3. Paste the whole theme file into the stylesheet, replacing the theme marker. It must sit after the engine's `@layer engine { … }` block.
+
+Do not edit a theme while pasting it, and do not combine two.
+
+## Adjusting a theme for one deck
+
+Every theme sets its colours and type through variables on `[data-theme="<id>"]`. To change something for a single deck, add a small rule **after** the theme and **outside** any `@layer`, so it wins:
 
 ```css
-/* <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"> */
-:root {
-  --bg: #FFF0E6;
-  --surface: #FFFFFF;
-  --surface-2: #FFE3D1;
-  --text: #3A1A0F;
-  --text-dim: #8A5B4B;
-  --accent: #E85D2C;       /* coral */
-  --accent-2: #D4A373;     /* sand */
-  --border: rgba(58, 26, 15, 0.10);
-  --hero-bg: linear-gradient(135deg, #FFB88C 0%, #F26B5A 45%, #A8325E 100%);
-  --hero-text: #FFFFFF;
-  --hero-accent: #FFE3D1;
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --display-weight: 400;
-  --heading-weight: 400;
-  --body-weight: 400;
-  --letter-tight: -1.5px;
-  --radius: 20px;
-}
+/* this deck only */
+[data-theme="spec"] { --accent: #0057ff; --feature-bg: #0057ff; }
 ```
 
-**Hero slide treatment:** warm coral-to-magenta gradient bg. Display heading uses `Instrument Serif` with occasional italic word for expressive contrast. Generous padding. Soft round corners (`--radius: 20px`) everywhere.
+Change variables rather than writing new selectors wherever you can.
 
----
+## Writing your own theme
 
-## 5. Midnight Galaxy
+Start from the built-in theme closest to what the user describes, copy its file, and change the id everywhere in it. A theme has three parts.
 
-**Vibe:** ambient, futuristic, contemplative. Think space telescope imagery meets synth-wave.
-**Best for:** AI/ML talks, vision decks, launch keynotes, futurist themes.
-**Font pairing:** Space Grotesk (display + body) + JetBrains Mono (labels).
+**1. The header.** The assembler reads the `id:` and the `<link>` from it.
 
 ```css
-/* <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"> */
-:root {
-  --bg: #0A0318;
-  --surface: #160D2E;
-  --surface-2: #22164A;
-  --text: #F0EBFF;
-  --text-dim: #A89DC4;
-  --accent: #B794F4;       /* lavender */
-  --accent-2: #38E1FF;     /* cyan */
-  --border: rgba(183, 148, 244, 0.15);
-  --hero-bg: radial-gradient(ellipse at 30% 20%, #3D2176 0%, #1B0C3F 40%, #0A0318 85%);
-  --hero-text: #F0EBFF;
-  --hero-accent: #B794F4;
-  --font-display: 'Space Grotesk', -apple-system, sans-serif;
-  --font-body: 'Space Grotesk', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --display-weight: 700;
-  --heading-weight: 600;
-  --body-weight: 400;
-  --letter-tight: -2px;
-  --radius: 16px;
-  --glow: 0 0 40px rgba(183, 148, 244, 0.25);
-}
+/*! fire-presentations theme
+    name:  Harbour
+    id:    harbour
+    fonts: <link href="https://fonts.googleapis.com/css2?family=…&display=swap" rel="stylesheet">
+*/
 ```
 
-**Hero slide treatment:** deep violet radial gradient. Accent text gets glow (`text-shadow: 0 0 28px var(--accent)`). Scatter tiny white dots (stars) via inline SVG in the hero background. Cards use subtle backdrop-filter blur.
+**2. The variables.** Everything inside `@layer theme { … }`. This is the contract with the engine; set all of the colours and fonts, and whichever sizes you want to change.
 
----
+| Variable | Meaning |
+|---|---|
+| `--bg`, `--fg`, `--fg-dim` | Page, text, secondary text |
+| `--accent`, `--accent-fg` | Accent colour, and text placed on it |
+| `--line`, `--surface` | Rules and borders; card and panel fill |
+| `--feature-bg`, `--feature-fg`, `--feature-dim`, `--feature-accent`, `--feature-accent-fg`, `--feature-line`, `--feature-surface` | The same roles on hero and divider slides |
+| `--font-display`, `--font-title`, `--font-body`, `--font-label`, `--font-code` | Display headline; other headings (defaults to display); body; small labels; code |
+| `--display-size`, `--title-size`, `--statement-size`, `--quote-size`, `--stat-size`, `--lede-size`, `--body-size`, `--label-size`, `--code-size` | Sizes as plain numbers, in stage units (1 unit is 1% of the stage width) |
+| `--display-weight`, `--display-tracking`, `--display-leading`, `--display-case`, `--display-stretch` | Display headline details |
+| `--title-weight`, `--title-tracking`, `--title-leading`, `--title-case` | Heading details |
+| `--label-weight`, `--label-tracking`, `--label-case`, `--label-stretch` | Small label details |
+| `--radius`, `--rule` | Corner radius; line thickness |
+| `--ease`, `--dur`, `--stagger`, `--rise` | Reveal timing: easing, duration, delay between items, travel distance |
+| `--side-cols` | Column template for slides with the head beside the body |
 
-## Applying a preset
+Contrast floor: every text colour at 4.5:1 or better against what it sits on, and body text (`--fg` on `--bg`) at 7:1 or better. A deck is read from across a room, often on a washed-out projector. The built-in themes all meet this.
 
-In the generated HTML:
-1. Paste the preset's `<link>` for Google Fonts into `<head>`.
-2. Paste the `:root` block into the stylesheet.
-3. Map structural CSS to variables:
-   - `.deck` → `background: var(--bg); color: var(--text);`
-   - `.slide--hero` / `.slide--divider` → `background: var(--hero-bg); color: var(--hero-text);`
-   - `.slide__display` → `font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--letter-tight);`
-   - `.slide__label` → `font-family: var(--font-mono); color: var(--accent);`
-   - cards/badges → `background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);`
+**3. The character.** Rules that restyle specific pieces, each prefixed with `[data-theme="<id>"]`. This is where a theme earns its name. Decide the one idea first (a material, a medium, a place), then let it answer the practical questions: what does a list marker look like here, how is the winning side of a comparison shown, what is the progress bar made of. Change a few pieces with conviction and leave the rest alone.
 
-## Custom palette
+Useful hooks:
 
-If the user asks for a custom style, fill in the same 11 variables by asking:
-1. Primary background color (hex)?
-2. Text color (hex)?
-3. Accent color (hex)?
-4. Serif, sans-serif, or monospace feel?
-5. Sharp (radius 0), soft (radius 12px+), or medium (radius 4-8px) corners?
+- Each slide exposes its own colours as `--s-bg`, `--s-fg`, `--s-dim`, `--s-accent`, `--s-line`, `--s-surface`. Style with those, not the root variables, so a rule works on both plain and title slides.
+- `.slide::before` is free for decoration on every slide. `.slide--divider::after` holds the section number from `data-index`.
+- The engine sets `data-part="n"` on every slide (how many dividers come before it), and `data-slide` and `data-tone` on `<html>` for the slide on stage.
+- Reveal targets carry `[data-r]`; `.is-seen` is added to a slide the first time it is shown. Override those two states to change how things arrive.
+- The deck frame is `.ui` with `.ui__title`, `.ui__section`, `.ui__count`, `.ui__progress`, `.ui__rail` and `.ui__dot` inside. It takes its colours from the current slide as `--ui-fg`, `--ui-dim`, `--ui-accent`, `--ui-bg`.
+- Phone-only rules go in `@media screen and (max-aspect-ratio: 5/6)`.
+- If a page changes the theme or a slide's content while it is open, dispatch a `deck:refresh` event on `document` and the engine re-reads the colours and refits the slides.
 
-Then generate a new `:root` block and a matching `--hero-bg` (radial gradient from accent to bg).
+Keep decoration inside each slide (pseudo-elements, backgrounds) rather than in fixed overlays, so it also shows in the overview and in the PDF.
+
+When the user gives only a few preferences, ask for what you need: a background, a text colour, one accent, the feel of the type (serif, sans, mono, condensed), and sharp or soft corners. Then name the idea back to them in a sentence before building it.

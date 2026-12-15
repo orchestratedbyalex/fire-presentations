@@ -1,0 +1,291 @@
+/*! fire-presentations theme
+    name:  Metro Line
+    id:    metro
+    fonts: <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&family=Overpass+Mono:wght@400..700&display=swap" rel="stylesheet">
+
+    Transit signage. Title slides are black station signs, every section rides its own
+    coloured line, and the deck's position is shown as a route map down the right edge.
+    Timelines become lines with stops; lists become the stops themselves.
+*/
+@layer theme {
+  [data-theme="metro"] {
+    --red: #e4002b;
+    --blue: #0a53c2;
+    --green: #00853f;
+    --orange: #cf5500;
+    --purple: #7a2c96;
+    --yellow: #ffc400;
+    --route: var(--red);
+
+    --bg: #ffffff;
+    --fg: #000;
+    --fg-dim: #4b4b4b;
+    --accent: var(--red);
+    --accent-fg: #fff;
+    --line: rgba(0, 0, 0, 0.18);
+    --surface: #f1f1ef;
+
+    --feature-bg: #000;
+    --feature-fg: #fff;
+    --feature-dim: #d2d2d2;
+    --feature-accent: var(--red);
+    --feature-accent-fg: #fff;
+    --feature-line: rgba(255, 255, 255, 0.34);
+    --feature-surface: rgba(255, 255, 255, 0.1);
+
+    --font-display: 'Overpass', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: 'Overpass', 'Helvetica Neue', Arial, sans-serif;
+    --font-label: var(--font-body);
+    --font-code: 'Overpass Mono', ui-monospace, monospace;
+
+    --display-size: 9.8;
+    --display-weight: 800;
+    --display-tracking: -0.035em;
+    --display-leading: 0.96;
+    --title-size: 4.8;
+    --title-weight: 800;
+    --title-tracking: -0.025em;
+    --title-leading: 1.02;
+    --statement-size: 6.6;
+    --quote-size: 6.4;
+    --stat-size: 11.5;
+
+    --lede-size: 1.85;
+    --body-size: 1.55;
+    --label-size: 0.98;
+    --label-weight: 700;
+    --label-tracking: 0.005em;
+    --code-size: 1.2;
+
+    --radius: calc(var(--ub) * 0.5);
+    --rule: max(2px, calc(var(--ub) * 0.18));
+    --track: calc(var(--ub) * 0.55);
+
+    --ease: cubic-bezier(0.16, 0.8, 0.2, 1);
+    --dur: 0.55s;
+    --stagger: 50ms;
+    --rise: 0px;
+  }
+
+  /* Each part of the talk runs on its own line. */
+  [data-theme="metro"] .slide { --s-accent: var(--route); counter-reset: none; }
+  [data-theme="metro"] .slide[data-part="1"] { --route: var(--blue); }
+  [data-theme="metro"] .slide[data-part="2"] { --route: var(--green); }
+  [data-theme="metro"] .slide[data-part="3"] { --route: var(--orange); }
+  [data-theme="metro"] .slide[data-part="4"] { --route: var(--purple); }
+  [data-theme="metro"] .deck { counter-reset: part; }
+  [data-theme="metro"] .slide--divider { counter-increment: part; }
+
+  [data-theme="metro"] .slide :is(em):not(pre *) { font-style: normal; text-decoration: underline var(--s-accent); text-decoration-thickness: 0.14em; text-underline-offset: 0.1em; text-decoration-skip-ink: none; }
+  [data-theme="metro"] .slide__kicker { color: var(--s-fg); }
+
+  /* Station signs: a white rule near the top edge, as on platform signage. */
+  [data-theme="metro"] :is(.slide--hero, .slide--divider)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--pad-y) * 0.94);
+    height: var(--rule);
+    background: var(--s-fg);
+  }
+  [data-theme="metro"] :is(.slide--hero, .slide--divider) { justify-content: flex-end; }
+  [data-theme="metro"] .slide__meta { gap: calc(var(--u) * 0.8) calc(var(--u) * 2.4); color: var(--s-fg); }
+  [data-theme="metro"] .slide__meta span { display: inline-flex; align-items: center; gap: 0.7em; }
+  [data-theme="metro"] .slide__meta span::before { content: ''; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--red); }
+  [data-theme="metro"] .slide__meta span:nth-child(4n + 2)::before { background: var(--yellow); }
+  [data-theme="metro"] .slide__meta span:nth-child(4n + 3)::before { background: var(--blue); }
+  [data-theme="metro"] .slide__meta span:nth-child(4n + 4)::before { background: var(--green); }
+  /* The section number as a route bullet. */
+  [data-theme="metro"] .slide--divider[data-index]::after {
+    right: var(--pad-x);
+    top: 50%;
+    bottom: auto;
+    width: calc(var(--u) * 23);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--route);
+    font-size: calc(var(--u) * 15);
+    line-height: calc(var(--u) * 24.6);
+    text-align: center;
+    color: #fff;
+    -webkit-text-stroke: 0;
+  }
+  [data-theme="metro"] .slide--divider .slide__display { max-width: 7em; }
+  [data-theme="metro"] .slide--divider .slide__lede { max-width: 24em; }
+
+  /* Every content slide opens with its line: a bullet, then the track. */
+  [data-theme="metro"] .slide__head { position: relative; padding-top: calc(var(--u) * 4.6); }
+  [data-theme="metro"] .slide__head::before {
+    content: counter(part);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--u) * 3);
+    border-radius: 50%;
+    background: var(--route);
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 1.7);
+    font-weight: 800;
+    line-height: calc(var(--u) * 3.2);
+    height: calc(var(--u) * 3);
+    text-align: center;
+    color: #fff;
+  }
+  [data-theme="metro"] .slide[data-part="0"] .slide__head::before { content: ''; }
+  [data-theme="metro"] .slide__head::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * 3.6);
+    right: 0;
+    top: calc(var(--u) * 1.5 - var(--track) / 2);
+    height: var(--track);
+    border-radius: 0 99em 99em 0;
+    background: var(--route);
+  }
+
+  /* Lists are the stops along a line. */
+  [data-theme="metro"] .list { position: relative; }
+  [data-theme="metro"] .list::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * 0.75 - var(--track) / 2);
+    top: calc(var(--u) * 2);
+    bottom: calc(var(--u) * 2);
+    width: var(--track);
+    background: var(--s-accent);
+  }
+  [data-theme="metro"] .list > li,
+  [data-theme="metro"] .list > li:last-child { border: 0; padding-left: calc(var(--u) * 3.4); font-weight: 600; }
+  [data-theme="metro"] .list > li::before {
+    top: calc(var(--u) * 1.35 + 0.1em);
+    width: calc(var(--u) * 1.5);
+    height: calc(var(--u) * 1.5);
+    border: calc(var(--u) * 0.28) solid var(--s-fg);
+    border-radius: 50%;
+    background: var(--s-bg);
+  }
+  [data-theme="metro"] .split__side .list::before { top: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.4); left: calc(var(--u) * 0.6 - var(--track) / 2); }
+  [data-theme="metro"] .split__side .list > li { padding-left: calc(var(--u) * 2.8); }
+  [data-theme="metro"] .split__side .list > li::before { top: calc(var(--u) * 0.9 + 0.1em); width: calc(var(--u) * 1.2); height: calc(var(--u) * 1.2); border-width: calc(var(--u) * 0.24); }
+
+  [data-theme="metro"] .agenda > li { border-top: var(--rule) solid var(--s-fg); }
+  [data-theme="metro"] .agenda > li:last-child { border-bottom: var(--rule) solid var(--s-fg); }
+  [data-theme="metro"] .agenda > li::before {
+    content: counter(agenda);
+    width: calc(var(--u) * 2.8);
+    height: calc(var(--u) * 2.8);
+    border-radius: 50%;
+    background: var(--blue);
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 1.6);
+    font-weight: 800;
+    line-height: calc(var(--u) * 3);
+    text-align: center;
+    color: #fff;
+  }
+  [data-theme="metro"] .agenda > li:nth-child(4n + 2)::before { background: var(--green); }
+  [data-theme="metro"] .agenda > li:nth-child(4n + 3)::before { background: var(--orange); }
+  [data-theme="metro"] .agenda > li:nth-child(4n + 4)::before { background: var(--purple); }
+  [data-theme="metro"] .agenda > li { align-items: center; }
+  [data-theme="metro"] .agenda__note { color: var(--s-fg); }
+
+  /* Cards are sign plates with a line-colour band. */
+  [data-theme="metro"] .card { border: 0; border-top: calc(var(--u) * 1) solid var(--red); border-radius: 0 0 var(--radius) var(--radius); }
+  [data-theme="metro"] .card:nth-child(4n + 2) { border-top-color: var(--yellow); }
+  [data-theme="metro"] .card:nth-child(4n + 3) { border-top-color: var(--blue); }
+  [data-theme="metro"] .card:nth-child(4n + 4) { border-top-color: var(--green); }
+  [data-theme="metro"] .card__tag { align-self: flex-start; padding: 0.45em 0.9em 0.3em; border-radius: 99em; background: #000; color: #fff; }
+
+  [data-theme="metro"] .split__side { border: 0; background: var(--s-surface); }
+  [data-theme="metro"] .split__side--win { --s-dim: #d2d2d2; background: #000; color: #fff; }
+  [data-theme="metro"] .split__side--win .list > li::before { background: #000; border-color: #fff; }
+  [data-theme="metro"] .split__tag { color: inherit; opacity: 0.75; }
+
+  [data-theme="metro"] .stats { gap: calc(var(--u) * 2); }
+  [data-theme="metro"] .stat { padding: calc(var(--u) * 1.8) 0 0; border: 0; border-top: calc(var(--u) * 1) solid var(--red); }
+  [data-theme="metro"] .stat:nth-child(4n + 2) { border-top-color: var(--yellow); }
+  [data-theme="metro"] .stat:nth-child(4n + 3) { border-top-color: var(--blue); }
+  [data-theme="metro"] .stat:nth-child(4n + 4) { border-top-color: var(--green); }
+  [data-theme="metro"] .stat__label { font-size: calc(var(--u) * 1.7); font-weight: 800; }
+
+  [data-theme="metro"] .flow__node { --s-dim: #d2d2d2; border: 0; background: #000; color: #fff; }
+  [data-theme="metro"] .flow__node::before {
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 50%;
+    background: var(--route);
+    font-weight: 800;
+    line-height: 2.8em;
+    text-align: center;
+    color: #fff;
+  }
+  [data-theme="metro"] .flow__node strong { font-size: calc(var(--u) * 2.3); color: #fff; }
+
+  /* Timelines are a line with stops; the current one is an interchange. */
+  [data-theme="metro"] .timeline { --dot: calc(var(--u) * 1.7); }
+  [data-theme="metro"] .timeline::before { top: calc(var(--dot) / 2 - var(--track) / 2); height: var(--track); border-radius: 99em; background: var(--s-accent); }
+  [data-theme="metro"] .timeline__item::before { border: calc(var(--u) * 0.3) solid var(--s-fg); background: var(--s-bg); }
+  [data-theme="metro"] .timeline__item.is-now::before { scale: 1.5; background: radial-gradient(circle, var(--s-fg) 0 34%, var(--s-bg) 36%); border-color: var(--s-fg); }
+  [data-theme="metro"] .timeline__when { font-family: var(--font-code); color: var(--s-fg); }
+  [data-theme="metro"] .timeline__title { font-size: calc(var(--u) * 2.4); }
+
+  /* Tables are timetables. */
+  [data-theme="metro"] .table th,
+  [data-theme="metro"] .table td { padding-left: calc(var(--u) * 1.4); border-bottom: 0; color: var(--s-fg); }
+  [data-theme="metro"] .table thead th { background: #000; color: #fff; padding-block: calc(var(--u) * 1); }
+  [data-theme="metro"] .table tbody tr:nth-child(even) { background: var(--s-surface); }
+  [data-theme="metro"] .table tbody th { font-weight: 800; }
+  [data-theme="metro"] .slide :is(kbd) { border: 0; border-radius: calc(var(--u) * 0.4); background: #000; color: #fff; }
+
+  [data-theme="metro"] .code { border: 0; background: #000; color: #fff; --s-dim: #a9a9a9; --s-line: rgba(255, 255, 255, 0.22); --code-k: var(--yellow); --code-n: var(--yellow); --code-s: #9fd0ff; }
+  [data-theme="metro"] .code pre mark { background: rgba(255, 255, 255, 0.16); box-shadow: inset calc(var(--u) * 0.4) 0 0 var(--route); }
+  [data-theme="metro"] .slide :not(pre) > code { box-shadow: none; background: var(--s-surface); font-weight: 600; }
+  [data-theme="metro"] :is(.slide--hero, .slide--divider) :not(pre) > code { background: var(--yellow); color: #000; padding: 0.3em 0.7em; }
+
+  /* The quote is a caution notice. */
+  [data-theme="metro"] .slide--quote { --s-bg: var(--yellow); --s-dim: #000; }
+  [data-theme="metro"] .slide--quote::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 2.2);
+    background: repeating-linear-gradient(-45deg, #000 0 calc(var(--u) * 1.4), var(--yellow) calc(var(--u) * 1.4) calc(var(--u) * 2.8));
+  }
+  [data-theme="metro"] .quote { max-width: 13em; }
+
+  [data-theme="metro"] .media { background: #000; color: #fff; }
+  [data-theme="metro"] .media svg { stroke-width: 4; }
+  [data-theme="metro"] .media figcaption { border-radius: 99em; padding: 0.6em 1.1em 0.45em; }
+
+  /* Arrivals pull in from the right. */
+  [data-theme="metro"] [data-r] { transform: translateX(calc(var(--u) * 2.4)); }
+  [data-theme="metro"] .is-seen [data-r] { transform: none; }
+  [data-theme="metro"] :is(.slide__display, .statement, .quote)[data-r] { clip-path: none; opacity: 0; transform: translateX(calc(var(--u) * 6)); }
+  [data-theme="metro"] .is-seen :is(.slide__display, .statement, .quote)[data-r] { opacity: 1; transform: none; clip-path: none; transition: opacity 0.5s var(--ease), transform 0.8s var(--ease); }
+
+  /* Route map: the rail is the line, the dots are its stops. */
+  [data-theme="metro"] .ui__rail { right: calc(var(--ub) * 2.8); gap: calc(var(--ub) * 0.6); }
+  [data-theme="metro"] .ui__rail::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(var(--ub) * 0.4);
+    bottom: calc(var(--ub) * 0.4);
+    width: var(--track);
+    translate: -50% 0;
+    border-radius: 99em;
+    background: var(--ui-accent);
+    transition: background 0.4s;
+  }
+  [data-theme="metro"] .ui__dot { width: calc(var(--ub) * 0.9); height: calc(var(--ub) * 0.9); opacity: 1; background: #fff; border: calc(var(--ub) * 0.16) solid #000; }
+  [data-theme="metro"] .ui__dot[aria-current="true"] { scale: 1.7; background: #fff; border-color: #000; }
+  [data-theme="metro"] .ui__progress { display: none; }
+  [data-theme="metro"] .ui__count { padding: 0.5em 0.9em 0.35em; border-radius: 99em; background: var(--ui-fg); color: var(--ui-bg); font-family: var(--font-code); bottom: calc(var(--ub) * 2.2); }
+  [data-theme="metro"] .ui__count b { color: var(--ui-bg); }
+  [data-theme="metro"] .ui__title { font-weight: 800; }
+  [data-theme="metro"][data-slide="quote"] .ui__count { opacity: 0; }
+}

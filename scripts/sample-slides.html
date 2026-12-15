@@ -1,0 +1,253 @@
+  <section class="slide slide--hero" data-section="Introduction">
+    <p class="slide__kicker">fire-presentations</p>
+    <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
+    <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file you can present from any browser.</p>
+    <p class="slide__meta"><span>14 layouts</span><span>10 themes</span><span>No build step</span></p>
+    <aside class="notes"><p>Open by showing the source file next to this deck. The point lands faster when people see how little markdown it took.</p></aside>
+  </section>
+
+  <section class="slide slide--statement">
+    <p class="statement">A talk should be a <em>file</em> you can open anywhere, not a project you have to build.</p>
+    <aside class="notes"><p>Pause here. Ask who has lost a deck to a missing font or an expired licence.</p></aside>
+  </section>
+
+  <section class="slide slide--agenda">
+    <header class="slide__head">
+      <h2 class="slide__title">What this deck covers</h2>
+      <p class="slide__lede">Every slide that follows is one of the fourteen layouts.</p>
+    </header>
+    <ol class="agenda">
+      <li><span class="agenda__title">Writing slides in markdown</span><span class="agenda__note">6 slides</span></li>
+      <li><span class="agenda__title">What the engine does</span><span class="agenda__note">5 slides</span></li>
+      <li><span class="agenda__title">Installing it</span><span class="agenda__note">1 slide</span></li>
+    </ol>
+  </section>
+
+  <section class="slide slide--divider" data-index="1">
+    <p class="slide__kicker">Part one</p>
+    <h2 class="slide__display">Write it like a README</h2>
+    <p class="slide__lede">Plain markdown is enough. Fenced blocks give you control when you want it.</p>
+  </section>
+
+  <section class="slide slide--content">
+    <header class="slide__head">
+      <h2 class="slide__title">The skill reads structure, so you don't mark up slides</h2>
+      <p class="slide__lede">Separate slides with a line of three dashes. The rest is inferred.</p>
+    </header>
+    <div class="slide__body">
+      <ul class="list">
+        <li>A heading on its own becomes a title slide</li>
+        <li>A heading with bullets becomes a content slide</li>
+        <li>A blockquote on its own becomes a quote</li>
+        <li>Two columns split by <code>||</code> become a comparison</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide slide--code">
+    <header class="slide__head">
+      <h2 class="slide__title">When the layout matters, name it</h2>
+      <p class="slide__lede">A fenced block picks the layout and fills in its fields.</p>
+    </header>
+    <figure class="code">
+      <figcaption class="code__bar">talk.md</figcaption>
+<pre><code><span class="k">:::stats</span>
+<span class="f">heading</span>: What you get out of the box
+
+<mark><span class="k">[Stat]</span></mark>
+<span class="f">value</span>: <span class="n">14</span>
+<span class="f">label</span>: <span class="s">Layouts</span>
+
+<span class="k">[Stat]</span>
+<span class="f">value</span>: <span class="n">10</span>
+<span class="f">label</span>: <span class="s">Themes</span>
+<span class="k">:::</span></code></pre>
+    </figure>
+  </section>
+
+  <section class="slide slide--cards">
+    <header class="slide__head">
+      <h2 class="slide__title">Three ways to write the same deck</h2>
+    </header>
+    <div class="cards">
+      <article class="card">
+        <p class="card__tag">Simplest</p>
+        <h3 class="card__title">Plain markdown</h3>
+        <p class="card__body">Headings, bullets and quotes. The skill infers every layout for you.</p>
+      </article>
+      <article class="card">
+        <p class="card__tag">Most control</p>
+        <h3 class="card__title">Fenced blocks</h3>
+        <p class="card__body">Name the layout and fill in its fields, one slide at a time.</p>
+      </article>
+      <article class="card">
+        <p class="card__tag">Most common</p>
+        <h3 class="card__title">A mix of both</h3>
+        <p class="card__body">Plain markdown for most slides, fences where the layout matters.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide slide--split">
+    <header class="slide__head">
+      <h2 class="slide__title">What changes when the deck is a file</h2>
+    </header>
+    <div class="split">
+      <div class="split__side">
+        <p class="split__tag">Slide software</p>
+        <h3 class="split__title">A document you export</h3>
+        <ul class="list">
+          <li>Lives inside one app</li>
+          <li>Breaks when a font is missing</li>
+          <li>Hard to review line by line</li>
+        </ul>
+      </div>
+      <div class="split__side split__side--win">
+        <p class="split__tag">fire-presentations</p>
+        <h3 class="split__title">A page you open</h3>
+        <ul class="list">
+          <li>Runs in any browser</li>
+          <li>One file to email or host</li>
+          <li>Plain text in, so it versions like code</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--stats">
+    <header class="slide__head">
+      <h2 class="slide__title">What you get out of the box</h2>
+    </header>
+    <div class="stats">
+      <div class="stat">
+        <p class="stat__value">14</p>
+        <p class="stat__label">Layouts</p>
+        <p class="stat__note">From title slides to code and tables</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">10</p>
+        <p class="stat__label">Themes</p>
+        <p class="stat__note">Each one a single block of CSS</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">1</p>
+        <p class="stat__label">File</p>
+        <p class="stat__note">HTML, CSS and script together</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">0</p>
+        <p class="stat__label">Dependencies</p>
+        <p class="stat__note">Nothing to install or build</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--divider" data-index="2">
+    <p class="slide__kicker">Part two</p>
+    <h2 class="slide__display">What the engine does</h2>
+    <p class="slide__lede">The same small script runs every deck, whatever the theme.</p>
+  </section>
+
+  <section class="slide slide--diagram">
+    <header class="slide__head">
+      <h2 class="slide__title">From markdown to stage in five steps</h2>
+    </header>
+    <div class="flow">
+      <div class="flow__node"><strong>Read</strong><small>Parse the markdown file</small></div>
+      <div class="flow__node"><strong>Plan</strong><small>Pick a layout for each slide</small></div>
+      <div class="flow__node"><strong>Style</strong><small>Apply the theme you chose</small></div>
+      <div class="flow__node"><strong>Assemble</strong><small>Write one HTML file</small></div>
+      <div class="flow__node"><strong>Present</strong><small>Open it in a browser</small></div>
+    </div>
+  </section>
+
+  <section class="slide slide--timeline">
+    <header class="slide__head">
+      <h2 class="slide__title">A thirty-minute talk, paced</h2>
+      <p class="slide__lede">Layouts map onto the beats of a talk. This is a shape that works.</p>
+    </header>
+    <ol class="timeline">
+      <li class="timeline__item">
+        <p class="timeline__when">0:00</p>
+        <h3 class="timeline__title">Open</h3>
+        <p>A title slide, then one statement.</p>
+      </li>
+      <li class="timeline__item">
+        <p class="timeline__when">0:03</p>
+        <h3 class="timeline__title">Frame the problem</h3>
+        <p>Content and comparison slides.</p>
+      </li>
+      <li class="timeline__item is-now">
+        <p class="timeline__when">0:12</p>
+        <h3 class="timeline__title">Show the work</h3>
+        <p>Code, diagrams and numbers.</p>
+      </li>
+      <li class="timeline__item">
+        <p class="timeline__when">0:24</p>
+        <h3 class="timeline__title">Land it</h3>
+        <p>A quote, then the ask.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="slide slide--table">
+    <header class="slide__head">
+      <h2 class="slide__title">Keys worth knowing</h2>
+    </header>
+    <table class="table">
+      <thead>
+        <tr><th>Key</th><th>What it does</th><th>When you'd use it</th></tr>
+      </thead>
+      <tbody>
+        <tr><th><kbd>&rarr;</kbd> <kbd>Space</kbd></th><td>Next slide</td><td>Most of the talk</td></tr>
+        <tr><th><kbd>O</kbd></th><td>Overview of every slide</td><td>Jumping back during questions</td></tr>
+        <tr><th><kbd>N</kbd></th><td>Speaker notes</td><td>Rehearsing on your own screen</td></tr>
+        <tr><th><kbd>F</kbd></th><td>Fullscreen</td><td>Right before you start</td></tr>
+        <tr><th><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>Save as PDF</td><td>Sending slides afterwards</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide slide--image">
+    <figure class="media">
+      <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same slide drawn on a projector screen, a laptop and a phone" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+        <rect x="90" y="120" width="620" height="349"/>
+        <rect x="152" y="225" width="300" height="30" fill="currentColor" stroke="none"/>
+        <rect x="152" y="270" width="210" height="30" fill="currentColor" stroke="none"/>
+        <rect x="152" y="332" width="180" height="8" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="152" y="352" width="140" height="8" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="520" y="225" width="128" height="135" stroke="none" style="fill:var(--s-accent)"/>
+        <path d="M400 469v44M330 513h140"/>
+        <rect x="120" y="570" width="340" height="191"/>
+        <path d="M84 783h412"/>
+        <rect x="154" y="628" width="164" height="17" fill="currentColor" stroke="none"/>
+        <rect x="154" y="653" width="115" height="17" fill="currentColor" stroke="none"/>
+        <rect x="154" y="687" width="98" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="154" y="698" width="76" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="356" y="628" width="70" height="75" stroke="none" style="fill:var(--s-accent)"/>
+        <rect x="560" y="545" width="150" height="262" rx="20"/>
+        <rect x="582" y="610" width="106" height="14" fill="currentColor" stroke="none"/>
+        <rect x="582" y="632" width="74" height="14" fill="currentColor" stroke="none"/>
+        <rect x="582" y="662" width="64" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="582" y="673" width="50" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="582" y="702" width="106" height="62" stroke="none" style="fill:var(--s-accent)"/>
+      </svg>
+      <figcaption>One slide, three screens</figcaption>
+    </figure>
+    <header class="slide__head">
+      <h2 class="slide__title">It scales like a stage, not a web page</h2>
+      <p class="slide__lede">Every size is a fraction of the screen, so a slide keeps its proportions on a projector, a laptop and a phone.</p>
+    </header>
+  </section>
+
+  <section class="slide slide--quote">
+    <blockquote class="quote"><p>If it needs a build step, it isn't a slide.</p></blockquote>
+    <p class="quote__by"><strong>Design note</strong><span>fire-presentations</span></p>
+  </section>
+
+  <section class="slide slide--hero" data-section="Install">
+    <p class="slide__kicker">Install</p>
+    <h2 class="slide__display">Try it on your next talk</h2>
+    <p class="slide__lede"><code>npx skills add orchestratedbyalex/fire-presentations</code></p>
+    <p class="slide__meta"><span>Then run /fire-presentations in Claude Code</span></p>
+  </section>
