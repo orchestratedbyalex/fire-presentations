@@ -151,7 +151,7 @@
   [data-theme="brutalist"] .timeline__title { font-size: calc(var(--u) * 3.4); }
   [data-theme="brutalist"] .timeline__when { font-weight: 800; }
 
-  [data-theme="brutalist"] .agenda__title { font-size: calc(var(--u) * 4.2); line-height: 0.95; }
+  [data-theme="brutalist"] .agenda__title { font-size: calc(var(--u) * 3.6); line-height: 0.95; }
   [data-theme="brutalist"] .table td { color: var(--s-fg); }
   [data-theme="brutalist"] .table tbody th { font-weight: 800; }
 

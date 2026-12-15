@@ -1114,17 +1114,39 @@
 /* ---------- Outside the layers: these always win ---------- */
 /* A lede that carries a command gets the full measure, so the command stays on one line. */
 .slide__lede:has(code) { max-width: none; }
+/* While auto-fit measures, nothing may animate, or it would read sizes mid-change. */
+.is-measuring, .is-measuring * { transition: none !important; }
 .is-measuring [data-r] { transform: none !important; transition: none !important; animation: none !important; }
 .is-measuring .slide { height: auto !important; min-height: 0 !important; }
 .is-measuring .media > * { display: none !important; }
+
+/* An image that can't be found becomes a labelled placeholder instead of a broken-image icon.
+   It is drawn on top of the theme's own picture background, in the theme's picture colour. */
+.media.is-missing > img { display: none !important; }
+.media.is-missing::before {
+  content: 'Image not found' '\A' attr(data-missing);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: calc(var(--u) * 4);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font: 500 calc(var(--u) * 1.5) / 1.5 var(--font-label);
+  color: color-mix(in srgb, currentColor 80%, transparent);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, currentColor 14%, transparent) 0 max(1px, calc(var(--u) * 0.12)), transparent 0 calc(var(--u) * 1.6));
+  box-shadow: inset 0 0 0 max(1px, calc(var(--u) * 0.1)) color-mix(in srgb, currentColor 35%, transparent);
+}
 .is-overview [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
+  /* transition: none, not a tiny duration: with a 0.01ms transition on every property,
+     size changes animate and auto-fit would measure the old sizes. */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
   .js [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
@@ -1495,10 +1517,12 @@
   /* Some embedded viewers refuse history changes; the deck works without them. */
   const setHash = n => { try { history.replaceState(null, '', '#' + (n + 1)); } catch {} };
   const clamp = n => Math.max(0, Math.min(total - 1, n));
+  /* Moving one slide glides; anything further (Home, End, a dot, a deep link) cuts straight there. */
   function go(n, instant) {
     n = clamp(n);
     if (root.classList.contains('is-overview')) { select(n); return; }
-    slides[n].scrollIntoView({ behavior: instant || reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    const glide = !instant && !reduced.matches && Math.abs(n - current) <= 1;
+    slides[n].scrollIntoView({ behavior: glide ? 'smooth' : 'auto', block: 'start' });
   }
 
   function select(n) {
@@ -1530,6 +1554,17 @@
     for (const entry of entries) if (entry.isIntersecting) select(slides.indexOf(entry.target));
   }, { root: deck, threshold: 0.55 });
   slides.forEach(slide => observer.observe(slide));
+
+  /* Pictures that fail to load are marked so the CSS can draw a placeholder. */
+  deck.querySelectorAll('.media img').forEach(img => {
+    const mark = () => {
+      const media = img.closest('.media');
+      media.classList.add('is-missing');
+      media.dataset.missing = img.getAttribute('src');
+    };
+    if (img.complete && !img.naturalWidth) mark();
+    else img.addEventListener('error', mark);
+  });
 
   /* Printing, the overview and reduced motion all need every slide in its finished state. */
   const seeAll = () => slides.forEach(slide => slide.classList.add('is-seen'));
