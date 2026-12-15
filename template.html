@@ -1,550 +1,1218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="__THEME_ID__">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__DECK_TITLE__</title>
+<script>document.documentElement.classList.add('js')</script>
 
-<!-- FONT IMPORT: replace with the preset's Google Fonts <link> from styles.md -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- __FONT_LINK__ -->
+<!-- __FONT_LINK__ : the <link> line from the top of the chosen themes/<id>.css -->
 
 <style>
-  /* ============ THEME VARIABLES ============ */
-  /* Paste the chosen preset's :root block from styles.md HERE */
+/* fire-presentations engine.
+   Two cascade layers: `engine` holds layout and behaviour, `theme` holds the look.
+   A theme always wins over the engine, and anything written outside a layer
+   (per-deck tweaks, print, reduced motion) wins over both. */
+@layer engine, theme;
+
+@layer engine {
+
+  /* ---------- Stage ----------
+     --ub is the stage unit. A slide is always at least 100ub wide and 56.25ub tall,
+     so anything sized in units scales with the screen like a real 16:9 stage. */
   :root {
-    /* __PRESET_ROOT__ */
+    --ub: min(1vw, 1.7778vh);
+    --u: var(--ub);
+    --pad-x: calc(var(--ub) * 7);
+    --pad-y: calc(var(--ub) * 6.5);
+
+    /* Theme contract: every theme sets these. */
+    --bg: #ffffff;
+    --fg: #111111;
+    --fg-dim: #5c5c5c;
+    --accent: #111111;
+    --accent-fg: #ffffff;
+    --line: color-mix(in srgb, var(--fg) 18%, transparent);
+    --surface: color-mix(in srgb, var(--fg) 5%, transparent);
+
+    --feature-bg: var(--fg);
+    --feature-fg: var(--bg);
+    --feature-dim: color-mix(in srgb, var(--feature-fg) 65%, transparent);
+    --feature-accent: var(--feature-fg);
+    --feature-accent-fg: var(--feature-bg);
+    --feature-line: color-mix(in srgb, var(--feature-fg) 22%, transparent);
+    --feature-surface: color-mix(in srgb, var(--feature-fg) 8%, transparent);
+
+    --font-display: system-ui, sans-serif;
+    --font-title: var(--font-display);
+    --font-body: system-ui, sans-serif;
+    --font-label: var(--font-body);
+    --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Sizes are plain numbers, in stage units. */
+    --display-size: 9;
+    --display-weight: 700;
+    --display-tracking: -0.03em;
+    --display-leading: 0.96;
+    --display-case: none;
+    --title-size: 4.6;
+    --title-weight: 700;
+    --title-tracking: -0.025em;
+    --title-leading: 1.02;
+    --statement-size: 6.2;
+    --quote-size: 4.8;
+    --stat-size: 10;
+    --lede-size: 1.9;
+    --body-size: 1.5;
+    --body-weight: 400;
+    --body-leading: 1.45;
+    --label-size: 0.95;
+    --label-weight: 500;
+    --label-tracking: 0;
+    --label-case: none;
+    --code-size: 1.3;
+
+    --radius: calc(var(--ub) * 0.9);
+    --rule: max(1px, calc(var(--ub) * 0.08));
+
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --dur: 0.6s;
+    --stagger: 60ms;
+    --rise: calc(var(--ub) * 1.2);
+
+    /* Portrait multipliers (see the portrait block below). */
+    --k-display: 1;
+    --k-title: 1;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
 
-  html, body {
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+
+  body {
+    color: var(--fg);
     font-family: var(--font-body);
-    color: var(--text);
-    background: var(--bg);
-    overflow: hidden;
-    height: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
   }
 
-  /* ============ DECK CONTAINER ============ */
   .deck {
     height: 100dvh;
-    overflow-y: auto;
+    overflow: hidden auto;
     scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    outline: none;
   }
+  .deck::-webkit-scrollbar { display: none; }
 
+  /* ---------- Slide ---------- */
   .slide {
-    height: 100dvh;
-    scroll-snap-align: start;
-    overflow: hidden;
+    --u: calc(var(--ub) * var(--fit, 1));
+    --s-bg: var(--bg);
+    --s-fg: var(--fg);
+    --s-dim: var(--fg-dim);
+    --s-accent: var(--accent);
+    --s-accent-fg: var(--accent-fg);
+    --s-line: var(--line);
+    --s-surface: var(--surface);
+
     position: relative;
+    isolation: isolate;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(40px, 6vh, 80px) clamp(60px, 8vw, 120px);
-    isolation: isolate;
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: calc(var(--u) * 3.2);
+    padding: var(--pad-y) var(--pad-x);
+    background: var(--s-bg);
+    color: var(--s-fg);
+    font-size: calc(var(--u) * var(--body-size));
+    font-weight: var(--body-weight);
+    line-height: var(--body-leading);
   }
 
-  .slide.visible { opacity: 1; transform: none; }
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .slide.visible .reveal { opacity: 1; transform: none; }
-  .slide.visible .reveal:nth-child(1) { transition-delay: 0.1s; }
-  .slide.visible .reveal:nth-child(2) { transition-delay: 0.2s; }
-  .slide.visible .reveal:nth-child(3) { transition-delay: 0.3s; }
-  .slide.visible .reveal:nth-child(4) { transition-delay: 0.4s; }
-  .slide.visible .reveal:nth-child(5) { transition-delay: 0.5s; }
-  .slide.visible .reveal:nth-child(6) { transition-delay: 0.6s; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .slide, .reveal {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
+  /* Hero and divider slides use the theme's "feature" tone unless told otherwise. */
+  .slide:where(.slide--hero, .slide--divider, [data-tone="feature"]):where(:not([data-tone="base"])) {
+    --s-bg: var(--feature-bg);
+    --s-fg: var(--feature-fg);
+    --s-dim: var(--feature-dim);
+    --s-accent: var(--feature-accent);
+    --s-accent-fg: var(--feature-accent-fg);
+    --s-line: var(--feature-line);
+    --s-surface: var(--feature-surface);
   }
 
-  /* ============ SHARED TYPOGRAPHY ============ */
+  .notes { display: none; }
+
+  /* ---------- Type ---------- */
+  .slide__kicker,
+  .slide__meta,
+  .card__tag,
+  .split__tag,
+  .split__mid,
+  .timeline__when,
+  .agenda__note,
+  .code__bar,
+  .stat__label,
+  .quote__by,
+  .media figcaption,
+  .table thead th {
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: var(--label-case);
+    line-height: 1.3;
+  }
+
+  .slide__kicker { color: var(--s-accent); }
+
   .slide__display {
     font-family: var(--font-display);
-    font-size: clamp(48px, 9vw, 120px);
-    font-weight: var(--display-weight, 800);
-    letter-spacing: var(--letter-tight, -2px);
-    line-height: 0.98;
+    font-size: calc(var(--u) * var(--display-size) * var(--k-display));
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: var(--display-leading);
+    text-transform: var(--display-case);
     text-wrap: balance;
   }
 
-  .slide__heading {
-    font-family: var(--font-display);
-    font-size: clamp(32px, 5.5vw, 72px);
-    font-weight: var(--heading-weight, 700);
-    letter-spacing: var(--letter-tight, -1px);
-    line-height: 1.05;
+  .slide__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--title-size) * var(--k-title));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: var(--title-leading);
     text-wrap: balance;
   }
 
-  .slide__subheading,
-  .slide__subtitle {
-    font-family: var(--font-body);
-    font-size: clamp(16px, 2vw, 22px);
-    font-weight: var(--body-weight, 400);
-    line-height: 1.55;
-    color: var(--text-dim);
-    max-width: 640px;
-    margin-top: clamp(12px, 2vh, 24px);
+  .slide__lede {
+    font-size: calc(var(--u) * var(--lede-size));
+    line-height: 1.4;
+    color: var(--s-dim);
+    max-width: 34em;
     text-wrap: pretty;
   }
 
-  .slide__label {
-    font-family: var(--font-mono);
-    font-size: clamp(11px, 1.1vw, 13px);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    color: var(--accent);
-    margin-bottom: clamp(14px, 2vh, 22px);
+  .slide__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--u) * 0.6) calc(var(--u) * 2.6);
+    color: var(--s-dim);
   }
 
-  .slide__bullets {
-    list-style: none;
-    padding: 0;
-    margin-top: clamp(16px, 3vh, 32px);
+  .slide__foot {
+    font-size: calc(var(--u) * var(--lede-size));
+    line-height: 1.35;
+    text-wrap: balance;
   }
 
-  .slide__bullets li {
-    position: relative;
-    padding: 10px 0 10px 26px;
-    font-size: clamp(16px, 1.9vw, 22px);
-    line-height: 1.5;
-    color: var(--text-dim);
+  /* Every element set in the display face shares its width and case tokens. */
+  :where(.slide__display, .slide__title, .statement, .quote, .stat__value, .card__title, .split__title, .agenda__title, .timeline__title, .flow__node strong) {
+    font-stretch: var(--display-stretch, normal);
+    text-transform: var(--title-case, none);
+  }
+  :where(.slide__display, .stat__value) { text-transform: var(--display-case); }
+  :where(.slide__kicker, .slide__meta, .card__tag, .split__tag, .split__mid, .timeline__when, .agenda__note, .code__bar, .stat__label, .quote__by, .media figcaption, .table thead th, .ui) {
+    font-stretch: var(--label-stretch, normal);
   }
 
-  .slide__bullets li::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 20px;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
+  .slide__head {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.5);
   }
 
-  .slide__caption {
-    margin-top: clamp(16px, 3vh, 28px);
-    font-family: var(--font-mono);
-    font-size: clamp(11px, 1.2vw, 13px);
-    color: var(--text-dim);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+  .slide :where(em) { font-style: italic; }
+  .slide :where(strong) { font-weight: 700; color: var(--s-fg); }
+  .slide :where(a) { color: inherit; text-decoration-thickness: var(--rule); text-underline-offset: 0.18em; }
+  .slide :where(mark) { background: var(--s-accent); color: var(--s-accent-fg); padding: 0 0.18em; }
+
+  .slide :where(code, kbd) { font-family: var(--font-code); font-size: 0.88em; }
+  .slide :where(:not(pre) > code) {
+    padding: 0.12em 0.4em;
+    border-radius: calc(var(--radius) * 0.4);
+    background: var(--s-surface);
+    box-shadow: inset 0 0 0 var(--rule) var(--s-line);
+    font-style: normal;
+    white-space: nowrap;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .slide :where(kbd) {
+    display: inline-block;
+    min-width: 1.9em;
+    padding: 0.15em 0.5em;
+    text-align: center;
+    border: var(--rule) solid var(--s-line);
+    border-bottom-width: calc(var(--rule) * 2.5);
+    border-radius: calc(var(--radius) * 0.5);
+    background: var(--s-surface);
   }
 
-  /* ============ SLIDE TYPE: HERO ============ */
+  /* ---------- Layout: hero, divider, statement, quote ---------- */
   .slide--hero,
   .slide--divider {
-    background: var(--hero-bg);
-    color: var(--hero-text, var(--text));
-    justify-content: center;
-    align-items: center;
-    text-align: center;
+    gap: calc(var(--u) * 2.4);
+  }
+  .slide--hero .slide__lede,
+  .slide--divider .slide__lede { max-width: 30em; }
+  .slide--hero .slide__meta { margin-top: calc(var(--u) * 1.6); }
+
+  /* Sections are a real sequence, so a divider may carry its number. */
+  .slide--divider[data-index]::after {
+    content: attr(data-index);
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--pad-x) * 0.8);
+    bottom: calc(var(--pad-y) * 0.2);
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 34);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: var(--rule) var(--s-line);
   }
 
-  .slide--hero .slide__display,
-  .slide--divider .slide__display {
-    color: var(--hero-text, var(--text));
+  .statement {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--statement-size) * var(--k-display));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.04;
+    max-width: 15em;
+    text-wrap: balance;
   }
 
-  .slide--hero .slide__subtitle,
-  .slide--divider .slide__subtitle {
-    color: color-mix(in srgb, var(--hero-text, var(--text)) 70%, transparent);
-    margin-inline: auto;
+  .quote {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--quote-size) * var(--k-display));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+    max-width: 17em;
+    text-wrap: balance;
+    quotes: '\201C' '\201D';
   }
+  .quote p { text-indent: -0.42em; }
+  .quote p::before { content: open-quote; }
+  .quote p::after { content: close-quote; }
 
-  .hero__eyebrow {
-    font-family: var(--font-body);
-    font-size: clamp(14px, 1.6vw, 18px);
-    font-weight: 500;
-    color: color-mix(in srgb, var(--hero-text, var(--text)) 85%, transparent);
-    margin-bottom: clamp(32px, 5vh, 56px);
-    letter-spacing: -0.2px;
-  }
-
-  .hero__meta {
-    font-family: var(--font-mono);
-    font-size: clamp(11px, 1.1vw, 13px);
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--hero-accent);
-    margin-top: clamp(28px, 4vh, 48px);
-  }
-
-  .divider__tag {
-    display: inline-block;
-    background: color-mix(in srgb, var(--hero-text, var(--text)) 12%, transparent);
-    color: var(--hero-accent);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 8px 18px;
-    border-radius: 999px;
-    margin-bottom: clamp(20px, 3vh, 36px);
-  }
-
-  /* ============ SLIDE TYPE: CARDS ============ */
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: clamp(16px, 2vw, 32px);
-    margin-top: clamp(32px, 5vh, 56px);
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius, 12px);
-    padding: clamp(24px, 3vh, 40px) clamp(20px, 2.5vw, 32px);
+  .quote__by {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .card__title {
-    font-family: var(--font-display);
-    font-size: clamp(18px, 1.9vw, 22px);
-    font-weight: var(--heading-weight, 700);
-    color: var(--text);
-    letter-spacing: -0.3px;
-  }
-
-  .card__badge {
-    align-self: flex-start;
-    background: var(--accent);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 5px 12px;
-    border-radius: 999px;
-  }
-
-  .card__body {
-    font-size: clamp(13px, 1.3vw, 15px);
-    line-height: 1.55;
-    color: var(--text-dim);
-  }
-
-  /* ============ SLIDE TYPE: SPLIT ============ */
-  .split-grid {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: clamp(24px, 3vw, 48px);
-    align-items: center;
-    margin-top: clamp(32px, 5vh, 56px);
-  }
-
-  .split-col {
-    padding: clamp(20px, 3vh, 32px);
-  }
-
-  .split-col--b {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    border-radius: var(--radius, 12px);
-  }
-
-  .split__title {
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.4vw, 28px);
-    font-weight: var(--heading-weight, 700);
-    margin-bottom: 14px;
-    color: var(--text);
-  }
-
-  .split-col--b .split__title { color: var(--accent); }
-
-  .split__body {
-    font-size: clamp(14px, 1.5vw, 17px);
-    line-height: 1.6;
-    color: var(--text-dim);
-  }
-
-  .split-divider {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    color: var(--accent);
-  }
-
-  .split__footer {
-    margin-top: clamp(32px, 5vh, 48px);
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.4vw, 28px);
-    font-weight: var(--heading-weight, 700);
-    color: var(--text);
-  }
-
-  /* ============ SLIDE TYPE: QUOTE ============ */
-  .slide--quote {
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: clamp(60px, 10vh, 120px) clamp(60px, 12vw, 200px);
-  }
-
-  .quote__mark {
-    font-family: var(--font-display);
-    font-size: clamp(80px, 14vw, 180px);
-    line-height: 0.5;
-    opacity: 0.08;
-    color: var(--accent);
-    margin-bottom: -20px;
-  }
-
-  .slide--quote blockquote {
-    font-family: var(--font-display);
-    font-size: clamp(24px, 4vw, 52px);
-    font-weight: var(--heading-weight, 600);
-    line-height: 1.3;
-    font-style: italic;
-    max-width: 900px;
-  }
-
-  .slide--quote cite {
-    font-family: var(--font-mono);
-    font-size: clamp(11px, 1.3vw, 14px);
-    font-style: normal;
-    margin-top: clamp(20px, 3vh, 40px);
-    display: block;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-
-  /* ============ SLIDE TYPE: DIAGRAM (flow) ============ */
-  .flow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(12px, 1.5vw, 24px);
-    margin-top: clamp(32px, 5vh, 56px);
     flex-wrap: wrap;
+    gap: calc(var(--u) * 0.4) calc(var(--u) * 1.4);
+    color: var(--s-dim);
+  }
+  .quote__by strong { font-weight: inherit; }
+
+  /* ---------- Layout: content, agenda, code (head beside body) ---------- */
+  .slide--content,
+  .slide--agenda,
+  .slide--code {
+    display: grid;
+    grid-template-columns: var(--side-cols, minmax(0, 5fr) minmax(0, 7fr));
+    align-content: center;
+    align-items: start;
+    gap: calc(var(--u) * 3.2) calc(var(--u) * 6);
+  }
+  /* A slide with only a head, or one marked .is-stack, runs full width. */
+  .slide--content:not(:has(> .slide__body)),
+  .slide.is-stack:where(.slide--content, .slide--agenda, .slide--code) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slide__body { display: grid; gap: calc(var(--u) * 2); }
+  .slide__body > p { max-width: 36em; text-wrap: pretty; color: var(--s-dim); font-size: calc(var(--u) * 1.7); }
+
+  .list {
+    list-style: none;
+    display: grid;
+    font-size: calc(var(--u) * 2.05);
+    line-height: 1.25;
+  }
+  .list > li {
+    position: relative;
+    padding: calc(var(--u) * 1.35) 0 calc(var(--u) * 1.35) calc(var(--u) * 3);
+    border-top: var(--rule) solid var(--s-line);
+    text-wrap: pretty;
+  }
+  .list > li:last-child { border-bottom: var(--rule) solid var(--s-line); }
+  .list > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--u) * 1.35 + 0.62em);
+    width: calc(var(--u) * 1.4);
+    height: calc(var(--rule) * 2);
+    background: var(--s-accent);
+  }
+  ol.list { counter-reset: item; }
+  ol.list > li { counter-increment: item; }
+  ol.list > li::before {
+    content: counter(item);
+    top: calc(var(--u) * 1.35);
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--s-accent);
+    font-family: var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .list small {
+    display: block;
+    margin-top: calc(var(--u) * 0.35);
+    font-size: calc(var(--u) * 1.3);
+    line-height: 1.4;
+    color: var(--s-dim);
   }
 
-  .flow__node {
-    background: var(--surface);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--radius, 12px);
-    padding: clamp(14px, 2vh, 24px) clamp(16px, 2vw, 28px);
-    font-family: var(--font-display);
-    font-weight: var(--heading-weight, 700);
-    font-size: clamp(14px, 1.6vw, 18px);
-    color: var(--text);
+  .agenda {
+    list-style: none;
+    counter-reset: agenda;
+    display: grid;
+  }
+  .agenda > li {
+    counter-increment: agenda;
+    display: grid;
+    grid-template-columns: calc(var(--u) * 4) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 1.5) 0;
+    border-top: var(--rule) solid var(--s-line);
+  }
+  .agenda > li:last-child { border-bottom: var(--rule) solid var(--s-line); }
+  .agenda > li::before {
+    content: counter(agenda, decimal-leading-zero);
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
+    font-variant-numeric: tabular-nums;
+    color: var(--s-dim);
+  }
+  .agenda__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.7);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .agenda__note { color: var(--s-dim); }
+
+  .code {
+    overflow: hidden;
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
+    background: var(--s-surface);
+    font-family: var(--font-code);
+  }
+  .code__bar {
+    padding: calc(var(--u) * 1) calc(var(--u) * 1.8);
+    border-bottom: var(--rule) solid var(--s-line);
+    color: var(--s-dim);
+  }
+  .code pre {
+    padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8);
+    overflow: hidden;
+    font-family: inherit;
+    font-size: calc(var(--u) * var(--code-size));
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+  }
+  .code pre code { font: inherit; }
+  .code :where(.c) { color: var(--code-c, var(--s-dim)); font-style: italic; }
+  .code :where(.k) { color: var(--code-k, var(--s-accent)); }
+  .code :where(.s) { color: var(--code-s, inherit); }
+  .code :where(.n) { color: var(--code-n, inherit); }
+  .code :where(.f) { color: var(--code-f, inherit); font-weight: 600; }
+  .code pre mark {
+    display: inline-block;
+    width: calc(100% + var(--u) * 3.6);
+    margin: 0 calc(var(--u) * -1.8);
+    padding: 0 calc(var(--u) * 1.8);
+    background: color-mix(in srgb, var(--s-accent) 16%, transparent);
+    box-shadow: inset calc(var(--u) * 0.3) 0 0 var(--s-accent);
+    color: inherit;
   }
 
-  .flow__arrow {
-    width: 32px;
-    height: 16px;
-    color: var(--accent);
-    flex-shrink: 0;
+  /* ---------- Layout: cards, split, stats, flow, timeline, table (head above body) ---------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: calc(var(--u) * 1.6);
   }
-
-  /* ============ NAV CHROME ============ */
-  .deck-dots {
-    position: fixed;
-    right: clamp(16px, 2vw, 28px);
-    top: 50%;
-    transform: translateY(-50%);
+  .card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    z-index: 100;
+    gap: calc(var(--u) * 1);
+    min-height: calc(var(--u) * 19);
+    padding: calc(var(--u) * 2.4);
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
+    background: var(--s-surface);
+  }
+  .card__tag { color: var(--s-accent); }
+  .card__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.6);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .card__body {
+    margin-top: auto;
+    color: var(--s-dim);
+    text-wrap: pretty;
   }
 
-  .deck-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--text) 20%, transparent);
-    border: none; padding: 0;
-    cursor: pointer;
-    transition: all 0.25s ease;
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: calc(var(--u) * 2.4);
   }
-  body.current-hero .deck-dot {
-    background: color-mix(in srgb, var(--hero-text, var(--text)) 25%, transparent);
+  .split:not(:has(> .split__mid)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split__side {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 2.6);
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
   }
-  .deck-dot:hover { opacity: 0.7; }
-  .deck-dot.active {
-    background: var(--accent) !important;
-    transform: scale(1.4);
+  .split__side--win {
+    --s-dim: color-mix(in srgb, var(--s-bg) 72%, transparent);
+    --s-line: color-mix(in srgb, var(--s-bg) 24%, transparent);
+    --win-fg: var(--s-bg);
+    border-color: var(--s-fg);
+    background: var(--s-fg);
+    color: var(--win-fg);
   }
+  .split__side--win :where(strong) { color: inherit; }
+  .split__tag { color: var(--s-dim); }
+  .split__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.8);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.08;
+  }
+  .split__side > p:not([class]) { color: var(--s-dim); text-wrap: pretty; }
+  .split__side .list { font-size: calc(var(--u) * 1.6); margin-top: auto; }
+  .split__side .list > li { padding-block: calc(var(--u) * 0.9); }
+  .split__side .list > li::before { top: calc(var(--u) * 0.9 + 0.62em); }
+  .split__side--win .list > li::before { background: currentColor; }
+  .split__mid { align-self: center; color: var(--s-dim); }
 
-  .deck-counter {
-    position: fixed;
-    bottom: clamp(16px, 2.5vh, 32px);
-    left: clamp(40px, 5vw, 80px);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    z-index: 100;
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.9);
+    padding: calc(var(--u) * 0.4) calc(var(--u) * 2.4);
+    border-left: var(--rule) solid var(--s-line);
+  }
+  .stat:first-child { padding-left: 0; border-left: 0; }
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * var(--stat-size) * var(--k-display));
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 0.9;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .stat__value small { font-size: 0.34em; letter-spacing: 0; margin-left: 0.12em; }
+  .stat__label { margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 1.5); color: var(--s-fg); }
+  .stat__note { font-size: calc(var(--u) * 1.25); color: var(--s-dim); text-wrap: pretty; }
+
+  .flow {
+    --flow-gap: calc(var(--u) * 3.4);
+    counter-reset: flow;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--flow-gap);
+  }
+  .flow__node {
+    counter-increment: flow;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.7);
+    min-height: calc(var(--u) * 12);
+    padding: calc(var(--u) * 1.8);
+    border: var(--rule) solid var(--s-fg);
+    border-radius: var(--radius);
+  }
+  .flow__node::before {
+    content: counter(flow);
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
     font-variant-numeric: tabular-nums;
-    transition: color 0.3s;
+    color: var(--s-dim);
   }
-  body.current-hero .deck-counter {
-    color: color-mix(in srgb, var(--hero-text, var(--text)) 50%, transparent);
+  .flow__node strong {
+    margin-top: calc(var(--u) * 1.6);
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.2);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .flow__node small { font-size: calc(var(--u) * 1.2); line-height: 1.35; color: var(--s-dim); }
+  /* The arrow is drawn in the gap before each node except the first. */
+  .flow__node + .flow__node::after {
+    content: '';
+    position: absolute;
+    right: calc(100% + var(--u) * 0.5);
+    top: 50%;
+    width: calc(var(--flow-gap) - var(--u) * 1);
+    height: calc(var(--u) * 1);
+    translate: 0 -50%;
+    background: var(--s-fg);
+    -webkit-mask:
+      linear-gradient(#000, #000) left center / calc(100% - var(--u) * 0.5) calc(var(--rule) * 1.5) no-repeat,
+      conic-gradient(from 240deg at 100% 50%, #000 60deg, #0000 0) right center / calc(var(--u) * 0.9) 100% no-repeat;
+    mask:
+      linear-gradient(#000, #000) left center / calc(100% - var(--u) * 0.5) calc(var(--rule) * 1.5) no-repeat,
+      conic-gradient(from 240deg at 100% 50%, #000 60deg, #0000 0) right center / calc(var(--u) * 0.9) 100% no-repeat;
   }
 
-  .deck-hints {
+  .timeline {
+    --dot: calc(var(--u) * 1.3);
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--dot) / 2 - var(--rule));
+    height: calc(var(--rule) * 2);
+    background: var(--s-line);
+  }
+  .timeline__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.7);
+    padding: calc(var(--dot) + var(--u) * 2) calc(var(--u) * 2.4) 0 0;
+  }
+  .timeline__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border: calc(var(--rule) * 2) solid var(--s-fg);
+    border-radius: 50%;
+    background: var(--s-bg);
+  }
+  .timeline__item.is-now::before { border-color: var(--s-accent); background: var(--s-accent); }
+  .timeline__when { color: var(--s-dim); font-variant-numeric: tabular-nums; }
+  .timeline__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.3);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .timeline__item > p:not([class]) { font-size: calc(var(--u) * 1.3); color: var(--s-dim); text-wrap: pretty; }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(var(--u) * 1.6);
+    font-variant-numeric: tabular-nums;
+  }
+  .table th,
+  .table td {
+    padding: calc(var(--u) * 1.05) calc(var(--u) * 2) calc(var(--u) * 1.05) 0;
+    border-bottom: var(--rule) solid var(--s-line);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .table thead th { color: var(--s-dim); border-bottom-color: var(--s-fg); }
+  .table tbody th { font-weight: 600; }
+  .table td { color: var(--s-dim); }
+  .table :where(.is-hl) { color: var(--s-accent); font-weight: 600; }
+
+  /* ---------- Layout: image ---------- */
+  .slide--image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--u) * 6);
+  }
+  .media {
+    position: relative;
+    align-self: stretch;
+    margin: calc(var(--pad-y) * -1) 0 calc(var(--pad-y) * -1) calc(var(--pad-x) * -1);
+    overflow: hidden;
+    background: var(--s-surface);
+    color: var(--s-fg);
+  }
+  .media > :where(img, video, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media figcaption {
+    position: absolute;
+    left: calc(var(--u) * 1.6);
+    bottom: calc(var(--u) * 1.6);
+    padding: calc(var(--u) * 0.5) calc(var(--u) * 0.9);
+    background: var(--s-bg);
+    color: var(--s-fg);
+  }
+  .slide--image.is-flip .media {
+    order: 2;
+    margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) calc(var(--pad-y) * -1) 0;
+  }
+  /* Full-bleed picture with the text set over a scrim. */
+  .slide--image.is-full { grid-template-columns: minmax(0, 1fr); align-items: end; }
+  .slide--image.is-full .media { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .slide--image.is-full .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--s-bg) 92%, transparent), transparent 70%);
+  }
+
+  /* ---------- Reveal ----------
+     The engine tags every reveal target with [data-r] and an index --i. */
+  .js [data-r] {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  .js .is-seen [data-r] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur) var(--ease) calc(var(--i, 0) * var(--stagger)),
+      transform var(--dur) var(--ease) calc(var(--i, 0) * var(--stagger));
+  }
+  /* The one orchestrated moment: big type wipes up into place. */
+  .js :is(.slide__display, .statement, .quote)[data-r] {
+    opacity: 1;
+    transform: translateY(0.18em);
+    clip-path: inset(0 -1em 100% -1em);
+  }
+  .js .is-seen :is(.slide__display, .statement, .quote)[data-r] {
+    transform: none;
+    clip-path: inset(-0.3em -1em -0.4em -1em);
+    transition:
+      clip-path 0.9s var(--ease) calc(var(--i, 0) * var(--stagger)),
+      transform 0.9s var(--ease) calc(var(--i, 0) * var(--stagger));
+  }
+
+  /* ---------- Deck UI ---------- */
+  .ui {
+    --ui-fg: var(--fg);
+    --ui-dim: var(--fg-dim);
+    --ui-accent: var(--accent);
+    --ui-bg: var(--bg);
     position: fixed;
-    bottom: clamp(16px, 2.5vh, 32px);
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    color: var(--ui-fg);
+    font-family: var(--font-label);
+    font-size: calc(var(--ub) * var(--label-size));
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: var(--label-case);
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .ui > * { position: absolute; }
+  .ui__title { left: var(--pad-x); top: calc(var(--ub) * 2.8); transition: opacity 0.4s; }
+  [data-slide="hero"] .ui__title { opacity: 0; }
+  /* A bleeding picture owns the corners, so the labels step aside. */
+  [data-slide="image"] :is(.ui__title, .ui__section, .ui__count) { opacity: 0; }
+  .ui__section { right: var(--pad-x); top: calc(var(--ub) * 2.8); color: var(--ui-dim); transition: opacity 0.4s; }
+  .ui__count {
+    left: var(--pad-x);
+    bottom: calc(var(--ub) * 2.8);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-dim);
+    transition: opacity 0.4s;
+  }
+  .ui__count b { font-weight: inherit; color: var(--ui-fg); }
+  .ui__hint {
     left: 50%;
-    transform: translateX(-50%);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    opacity: 0.5;
-    z-index: 100;
-    transition: opacity 0.5s;
+    bottom: calc(var(--ub) * 2.8);
+    translate: -50% 0;
     white-space: nowrap;
+    color: var(--ui-dim);
+    transition: opacity 0.6s;
   }
-  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .ui__hint.is-gone { opacity: 0; }
+  .ui__progress {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--ub) * 0.3);
+    background: color-mix(in srgb, var(--ui-fg) 12%, transparent);
+  }
+  .ui__progress i {
+    display: block;
+    height: 100%;
+    background: var(--ui-accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.5s var(--ease);
+  }
+  .ui__rail {
+    right: calc(var(--ub) * 2.4);
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--ub) * 0.75);
+    pointer-events: auto;
+  }
+  .ui__dot {
+    position: relative;
+    width: calc(var(--ub) * 0.55);
+    height: calc(var(--ub) * 0.55);
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-fg);
+    opacity: 0.28;
+    cursor: pointer;
+    transition: opacity 0.3s, scale 0.3s, background 0.3s;
+  }
+  .ui__dot::after { content: ''; position: absolute; inset: calc(var(--ub) * -0.4); }
+  .ui__dot:hover { opacity: 0.7; }
+  .ui__dot[aria-current="true"] { opacity: 1; scale: 1.6; background: var(--ui-accent); }
+  .ui__dot:focus-visible,
+  .slide:focus-visible { outline: calc(var(--ub) * 0.2) solid var(--ui-accent, var(--accent)); outline-offset: calc(var(--ub) * 0.3); }
+  .ui.is-long .ui__rail { display: none; }
 
-  /* ============ RESPONSIVE ============ */
-  @media (max-width: 900px) {
-    .slide { padding: 40px 24px; }
-    .cards-grid { grid-template-columns: 1fr; }
-    .split-grid { grid-template-columns: 1fr; }
-    .split-divider { transform: rotate(90deg); margin: 16px auto; }
+  /* Speaker notes drawer and shortcut sheet. */
+  .ui__notes,
+  .ui__help {
+    pointer-events: auto;
+    font-family: var(--font-body);
+    font-size: calc(var(--ub) * 1.5);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.5;
+    color: var(--bg);
+    background: color-mix(in srgb, var(--fg) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
+  .ui__notes {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 42dvh;
+    overflow: auto;
+    padding: calc(var(--ub) * 2.4) var(--pad-x) calc(var(--ub) * 3);
+    translate: 0 100%;
+    visibility: hidden;
+    transition: translate 0.4s var(--ease), visibility 0.4s;
+  }
+  .ui__notes:empty::before { content: 'No notes for this slide.'; opacity: 0.6; }
+  .is-notes .ui__notes { translate: 0; visibility: visible; }
+  .ui__help {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    min-width: calc(var(--ub) * 36);
+    padding: calc(var(--ub) * 2.6) calc(var(--ub) * 3);
+    border-radius: var(--radius);
+    display: none;
+  }
+  .is-help .ui__help { display: block; }
+  .ui__help dl { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--ub) * 0.8) calc(var(--ub) * 2.4); }
+  .ui__help dt { font-family: var(--font-code); font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
 
-  @media (max-height: 700px) {
-    .slide__display { font-size: clamp(36px, 7vw, 72px); }
-    .slide__heading { font-size: clamp(26px, 4.5vw, 48px); }
+  /* ---------- Overview ---------- */
+  .is-overview .deck {
+    --cols: 4;
+    --scale: 0.215;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), calc(100vw * var(--scale)));
+    grid-auto-rows: calc(100dvh * var(--scale));
+    gap: 2vw;
+    align-content: start;
+    padding: 4vw;
+    scroll-snap-type: none;
+    background: color-mix(in srgb, var(--fg) 88%, var(--bg));
   }
+  .is-overview .slide {
+    width: 100vw;
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+    cursor: pointer;
+    scroll-margin: 6vw;
+  }
+  .is-overview .slide.is-current { outline: calc(1px / var(--scale) * 3) solid var(--accent); outline-offset: calc(1px / var(--scale) * 3); }
+  .is-overview .slide * { pointer-events: none; }
+  .is-overview .ui > :not(.ui__help) { display: none; }
+
+  /* ---------- Portrait (phones) ---------- */
+  @media screen and (max-aspect-ratio: 5/6) {
+    :root {
+      --ub: min(2.35vw, 1.3vh);
+      --pad-x: calc(var(--ub) * 3.6);
+      --pad-y: calc(var(--ub) * 7);
+      --k-display: 0.62;
+      --k-title: 0.72;
+    }
+    .slide { gap: calc(var(--u) * 2.4); }
+    .slide--content,
+    .slide--agenda,
+    .slide--code,
+    .slide--image { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2.4); }
+    .cards { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.2); }
+    .card { min-height: 0; padding: calc(var(--u) * 1.8); gap: calc(var(--u) * 0.6); }
+    .card__body { margin-top: 0; }
+    .split,
+    .split:not(:has(> .split__mid)) { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.4); }
+    .split__mid { justify-self: center; }
+    .split__side { padding: calc(var(--u) * 1.8); }
+    .split__side .list { margin-top: 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--u) * 3); }
+    .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .flow { grid-auto-flow: row; --flow-gap: calc(var(--u) * 1.2); }
+    .flow__node { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 0.4) calc(var(--u) * 1.2); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6); }
+    .flow__node strong { margin-top: 0; }
+    .flow__node small { flex-basis: 100%; }
+    .flow__node + .flow__node::after { display: none; }
+    .timeline { grid-auto-flow: row; gap: calc(var(--u) * 2); }
+    .timeline::before { left: calc(var(--dot) / 2 - var(--rule)); right: auto; top: 0; bottom: 0; width: calc(var(--rule) * 2); height: auto; }
+    .timeline__item { padding: 0 0 0 calc(var(--dot) + var(--u) * 1.6); }
+    .table { font-size: calc(var(--u) * 1.45); }
+    .slide--image { align-content: start; align-items: start; }
+    .media { margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; height: 34dvh; align-self: start; }
+    .slide--image.is-flip .media { order: 0; margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; }
+    .slide--divider[data-index]::after { font-size: calc(var(--u) * 26); }
+    .slide :where(:not(pre) > code) { white-space: normal; overflow-wrap: anywhere; }
+    .ui__rail, .ui__section { display: none; }
+    .is-overview .deck { --cols: 2; --scale: 0.45; }
+    .ui__notes, .ui__help { font-size: calc(var(--ub) * 1.6); }
+    .ui__help { min-width: 80vw; }
+  }
+}
+
+/* __THEME_CSS__ : paste the whole chosen themes/<id>.css file here */
+
+/* ---------- Outside the layers: these always win ---------- */
+/* A lede that carries a command gets the full measure, so the command stays on one line. */
+.slide__lede:has(code) { max-width: none; }
+.is-measuring [data-r] { transform: none !important; transition: none !important; animation: none !important; }
+.is-measuring .slide { height: auto !important; min-height: 0 !important; }
+.is-measuring .media > * { display: none !important; }
+.is-overview [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+}
+
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  :root { --ub: 16px !important; --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
+  html, body { height: auto; overflow: visible; }
+  .deck { display: block; height: auto; overflow: visible; }
+  .slide { width: 1600px; height: 900px; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  .ui { display: none !important; }
+  .js [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
 
-<div class="deck">
-  <!-- __SLIDES__ go here, one <section class="slide slide--TYPE"> per slide -->
-</div>
+<main class="deck" tabindex="-1">
+<!-- __SLIDES__ : one <section class="slide slide--TYPE"> per slide, patterns in slide-types.md -->
+</main>
 
 <script>
-  function SlideEngine() {
-    this.deck = document.querySelector('.deck');
-    this.slides = [].slice.call(document.querySelectorAll('.slide'));
-    this.current = 0;
-    this.total = this.slides.length;
-    this.buildChrome();
-    this.bindEvents();
-    this.observe();
-    this.update();
+/* fire-presentations engine. Copy verbatim; no configuration needed. */
+(() => {
+  const root = document.documentElement;
+  const deck = document.querySelector('.deck');
+  const slides = [...deck.querySelectorAll(':scope > .slide')];
+  const total = slides.length;
+  if (!total) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const narrow = matchMedia('(max-aspect-ratio: 5/6)');
+  const pad = n => String(n).padStart(Math.max(2, String(total).length), '0');
+  const el = (tag, cls, html) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html != null) node.innerHTML = html;
+    return node;
+  };
+  let current = -1;
+
+  /* ---- Prepare slides: reveal order, grid columns, section names ---- */
+  const GROUPS = '.slide__head, .slide__body, .cards, .stats, .flow, .timeline, .agenda, .list, .split';
+  let section = '', part = 0;
+  const sections = slides.map((slide, n) => {
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'slide');
+    slide.setAttribute('aria-label', `Slide ${n + 1} of ${total}`);
+    slide.tabIndex = -1;
+
+    let i = 0;
+    const tag = node => {
+      if (node.matches('.notes, script, style')) return;
+      if (node.matches(GROUPS)) { [...node.children].forEach(tag); return; }
+      node.dataset.r = '';
+      node.style.setProperty('--i', Math.min(i++, 12));
+    };
+    [...slide.children].forEach(tag);
+
+    slide.querySelectorAll('.cards, .stats').forEach(grid => {
+      const count = grid.children.length;
+      grid.style.setProperty('--cols', count <= 4 ? count : count <= 6 ? 3 : 4);
+    });
+
+    if (slide.matches('.slide--divider')) part++;
+    slide.dataset.part = part;
+    if (slide.dataset.section != null) section = slide.dataset.section;
+    else if (slide.matches('.slide--divider')) {
+      const heading = slide.querySelector('.slide__display');
+      if (heading) section = heading.textContent.trim().replace(/\s+/g, ' ');
+    }
+    return section;
+  });
+
+  /* ---- Build the deck UI ---- */
+  const ui = el('div', 'ui' + (total > 24 ? ' is-long' : ''));
+  const title = el('div', 'ui__title'); title.textContent = document.title;
+  const sectionLabel = el('div', 'ui__section');
+  const count = el('div', 'ui__count');
+  const hint = el('div', 'ui__hint');
+  hint.textContent = coarse || narrow.matches ? 'Scroll to continue' : 'Press → to continue, ? for shortcuts';
+  const progress = el('div', 'ui__progress', '<i></i>');
+  const rail = el('nav', 'ui__rail'); rail.setAttribute('aria-label', 'Slides');
+  const dots = slides.map((_, n) => {
+    const dot = el('button', 'ui__dot');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Go to slide ${n + 1}`);
+    dot.addEventListener('click', () => go(n));
+    rail.append(dot);
+    return dot;
+  });
+  const notes = el('aside', 'ui__notes'); notes.setAttribute('aria-label', 'Speaker notes');
+  const help = el('div', 'ui__help',
+    '<dl>' + [
+      ['→  ↓  Space', 'Next slide'],
+      ['←  ↑', 'Previous slide'],
+      ['Home  End', 'First or last slide'],
+      ['O', 'Overview of every slide'],
+      ['N', 'Speaker notes'],
+      ['F', 'Fullscreen'],
+      ['Ctrl/⌘ P', 'Save as PDF'],
+      ['?', 'Show or hide this list'],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>');
+  help.setAttribute('role', 'dialog');
+  help.setAttribute('aria-label', 'Keyboard shortcuts');
+  ui.append(title, sectionLabel, count, hint, progress, rail, notes, help);
+  document.body.append(ui);
+  const hideHint = () => hint.classList.add('is-gone');
+  setTimeout(hideHint, 6000);
+
+  /* ---- Navigation ---- */
+  /* Some embedded viewers refuse history changes; the deck works without them. */
+  const setHash = n => { try { history.replaceState(null, '', '#' + (n + 1)); } catch {} };
+  const clamp = n => Math.max(0, Math.min(total - 1, n));
+  function go(n, instant) {
+    n = clamp(n);
+    if (root.classList.contains('is-overview')) { select(n); return; }
+    slides[n].scrollIntoView({ behavior: instant || reduced.matches ? 'auto' : 'smooth', block: 'start' });
   }
 
-  SlideEngine.prototype.buildChrome = function() {
-    var dots = document.createElement('div');
-    dots.className = 'deck-dots';
-    var self = this;
-    this.slides.forEach(function(_, i) {
-      var d = document.createElement('button');
-      d.className = 'deck-dot';
-      d.setAttribute('aria-label', 'Slide ' + (i + 1));
-      d.onclick = function() { self.goTo(i); };
-      dots.appendChild(d);
-    });
-    document.body.appendChild(dots);
-    this.dots = [].slice.call(dots.children);
+  function select(n) {
+    if (n === current) return;
+    slides[current]?.classList.remove('is-current');
+    current = n;
+    const slide = slides[n];
+    slide.classList.add('is-current', 'is-seen');
 
-    var ctr = document.createElement('div');
-    ctr.className = 'deck-counter';
-    document.body.appendChild(ctr);
-    this.counter = ctr;
+    count.innerHTML = `<b>${pad(n + 1)}</b> / ${pad(total)}`;
+    sectionLabel.textContent = sections[n];
+    progress.style.setProperty('--p', total > 1 ? n / (total - 1) : 1);
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === n));
+    const note = slide.querySelector(':scope > .notes');
+    notes.innerHTML = note ? note.innerHTML : '';
 
-    var hints = document.createElement('div');
-    hints.className = 'deck-hints';
-    hints.textContent = '← → or scroll to navigate';
-    document.body.appendChild(hints);
-    this.hints = hints;
-    this.hintTimer = setTimeout(function() { hints.classList.add('faded'); }, 4000);
-  };
+    /* The UI borrows the colours of whichever slide is on stage. */
+    const style = getComputedStyle(slide);
+    for (const key of ['fg', 'dim', 'accent', 'bg']) ui.style.setProperty('--ui-' + key, style.getPropertyValue('--s-' + key));
+    root.dataset.slide = (slide.className.match(/slide--([\w-]+)/) || [])[1] || '';
+    root.dataset.tone = style.getPropertyValue('--s-bg').trim() === getComputedStyle(root).getPropertyValue('--bg').trim() ? 'base' : 'feature';
 
-  SlideEngine.prototype.bindEvents = function() {
-    var self = this;
-    document.addEventListener('keydown', function(e) {
-      if (e.target.closest('input,textarea,[contenteditable]')) return;
-      if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].indexOf(e.key) > -1) {
-        e.preventDefault(); self.next();
-      } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) {
-        e.preventDefault(); self.prev();
-      } else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
-      else if (e.key === 'End') { e.preventDefault(); self.goTo(self.total - 1); }
-      self.fadeHints();
-    });
-    var tY;
-    this.deck.addEventListener('touchstart', function(e) { tY = e.touches[0].clientY; }, { passive: true });
-    this.deck.addEventListener('touchend', function(e) {
-      var dy = tY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 50) { dy > 0 ? self.next() : self.prev(); }
-    });
-  };
+    if (root.classList.contains('is-overview')) slide.scrollIntoView({ block: 'nearest' });
+    else setHash(n);
+  }
 
-  SlideEngine.prototype.observe = function() {
-    var self = this;
-    var obs = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          self.current = self.slides.indexOf(entry.target);
-          self.update();
-        }
+  const observer = new IntersectionObserver(entries => {
+    if (root.classList.contains('is-overview')) return;
+    for (const entry of entries) if (entry.isIntersecting) select(slides.indexOf(entry.target));
+  }, { root: deck, threshold: 0.55 });
+  slides.forEach(slide => observer.observe(slide));
+
+  /* Printing, the overview and reduced motion all need every slide in its finished state. */
+  const seeAll = () => slides.forEach(slide => slide.classList.add('is-seen'));
+  addEventListener('beforeprint', seeAll);
+  if (reduced.matches) seeAll();
+
+  /* ---- Overview ---- */
+  function overview(on) {
+    const open = on ?? !root.classList.contains('is-overview');
+    const keep = current;
+    root.classList.toggle('is-overview', open);
+    root.classList.remove('is-notes', 'is-help');
+    if (open) {
+      seeAll();
+      slides[keep].scrollIntoView({ block: 'center' });
+    } else {
+      slides[keep].scrollIntoView({ behavior: 'auto', block: 'start' });
+      setHash(keep);
+      requestAnimationFrame(fit);
+    }
+  }
+  deck.addEventListener('click', event => {
+    if (!root.classList.contains('is-overview')) return;
+    const slide = event.target.closest('.slide');
+    if (!slide) return;
+    select(slides.indexOf(slide));
+    overview(false);
+  });
+
+  /* ---- Keyboard ---- */
+  document.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const inOverview = root.classList.contains('is-overview');
+    const cols = inOverview ? Number(getComputedStyle(deck).getPropertyValue('--cols')) || 4 : 1;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const actions = {
+      ArrowRight: () => go(current + 1),
+      ArrowLeft: () => go(current - 1),
+      ArrowDown: () => go(current + cols),
+      ArrowUp: () => go(current - cols),
+      PageDown: () => go(current + 1),
+      PageUp: () => go(current - 1),
+      ' ': () => go(current + (event.shiftKey ? -1 : 1)),
+      Home: () => go(0),
+      End: () => go(total - 1),
+      Enter: () => { if (inOverview) overview(false); else go(current + 1); },
+      Escape: () => { if (inOverview) overview(false); root.classList.remove('is-notes', 'is-help'); },
+      o: () => overview(),
+      n: () => root.classList.toggle('is-notes'),
+      f: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.())?.catch?.(() => {}),
+      '?': () => root.classList.toggle('is-help'),
+    };
+    const action = actions[key];
+    if (!action) return;
+    event.preventDefault();
+    action();
+    hideHint();
+  });
+  deck.addEventListener('scroll', hideHint, { passive: true, once: true });
+
+  /* ---- Wheel and trackpad: one gesture moves exactly one slide ----
+     Touch swipes are left to native scroll-snap. */
+  let wheelBusy = false, wheelIdle;
+  deck.addEventListener('wheel', event => {
+    if (root.classList.contains('is-overview') || event.ctrlKey) return;
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(() => { wheelBusy = false; }, 160);
+    if (wheelBusy || Math.abs(event.deltaY) < 4) return;
+    wheelBusy = true;
+    go(current + Math.sign(event.deltaY));
+    hideHint();
+  }, { passive: false });
+
+  /* ---- Auto-fit: shrink a slide's type until its content fits the stage ----
+     Each slide is measured at its natural height (see .is-measuring in the CSS) against a
+     16:9 stage, so a deck fits the same way on a tall laptop screen, a projector and a PDF page. */
+  const TEXT = 'h1, h2, h3, h4, p, li, pre, td, th, blockquote, figcaption, strong, small, b, dt, dd';
+  const overflows = (slide, limit) =>
+    slide.getBoundingClientRect().height > limit ||
+    [...slide.querySelectorAll(TEXT)].some(node => node.scrollWidth > node.clientWidth + 1);
+  function fit() {
+    if (root.classList.contains('is-overview')) return;
+    const keep = deck.scrollTop;
+    const stage = narrow.matches ? Infinity : Math.min(innerWidth, innerHeight * 1.7778) * 0.5625;
+    const limit = Math.min(deck.clientHeight, stage) + 1;
+    const scale = slides.map(() => 1);
+    root.classList.add('is-measuring');
+    slides.forEach(slide => slide.style.removeProperty('--fit'));
+    for (let pass = 0; pass < 10; pass++) {
+      const tight = slides.map((slide, n) => scale[n] > 0.62 && overflows(slide, limit));
+      if (!tight.includes(true)) break;
+      tight.forEach((yes, n) => {
+        if (!yes) return;
+        scale[n] = +(scale[n] - 0.04).toFixed(2);
+        slides[n].style.setProperty('--fit', scale[n]);
       });
-    }, { threshold: 0.5 });
-    this.slides.forEach(function(s) { obs.observe(s); });
-  };
+    }
+    root.classList.remove('is-measuring');
+    deck.scrollTop = keep;
+  }
+  /* Refit whenever the layout can have changed: the window, late fonts, late images. */
+  let fitTimer;
+  const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 80); };
+  addEventListener('resize', refit);
+  addEventListener('load', refit);
+  document.fonts?.ready.then(fit);
+  document.fonts?.addEventListener?.('loadingdone', refit);
+  fit();
 
-  SlideEngine.prototype.goTo = function(i) {
-    this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' });
-  };
-  SlideEngine.prototype.next = function() { if (this.current < this.total - 1) this.goTo(this.current + 1); };
-  SlideEngine.prototype.prev = function() { if (this.current > 0) this.goTo(this.current - 1); };
+  /* ---- Refresh hook ----
+     Dispatch a "deck:refresh" event on document after changing the theme or a slide's
+     content at runtime, and the frame colours and the fit are worked out again. */
+  document.addEventListener('deck:refresh', () => { const n = current; current = -1; select(n); fit(); });
 
-  SlideEngine.prototype.update = function() {
-    var c = this.current;
-    this.dots.forEach(function(d, i) { d.classList.toggle('active', i === c); });
-    this.counter.textContent = (this.current + 1) + ' / ' + this.total;
-    var slide = this.slides[c];
-    var isHero = slide.classList.contains('slide--hero') || slide.classList.contains('slide--divider');
-    document.body.classList.toggle('current-hero', isHero);
-  };
-
-  SlideEngine.prototype.fadeHints = function() {
-    clearTimeout(this.hintTimer);
-    this.hints.classList.add('faded');
-  };
-
-  document.addEventListener('DOMContentLoaded', function() { new SlideEngine(); });
+  /* ---- Deep links: deck.html#7 opens on slide 7 ---- */
+  const fromHash = () => clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  addEventListener('hashchange', () => { if (fromHash() !== current) go(fromHash(), true); });
+  const start = fromHash();
+  if (start) slides[start].scrollIntoView({ behavior: 'auto', block: 'start' });
+  select(start);
+})();
 </script>
 
 </body>
