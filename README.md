@@ -74,7 +74,8 @@ note: Down from 43
 ## What the deck can do
 
 - **Scales like a stage.** Every size is a fraction of the screen, so a slide keeps its proportions on a projector, a laptop and a phone. On a phone held upright the layouts reflow to a single column.
-- **Fits itself.** If a slide holds more than fits, its type shrinks to make room.
+- **Fits itself.** If a slide holds more than fits, its type shrinks to make room, and the skill's checker flags it so it can be split.
+- **Stays one file.** Images are embedded when the deck is built, so you can move or email it without breaking anything.
 - **Overview.** Press `O` to see every slide in a grid and jump to one.
 - **Speaker notes.** Write them in the markdown; press `N` to show them while you rehearse.
 - **PDF export.** Print from the browser and you get one 16:9 page per slide.
@@ -143,4 +144,4 @@ node scripts/build-samples.mjs && node scripts/build-demo.mjs
 npm i playwright && node scripts/screenshots.mjs
 ```
 
-To check a change, run `node scripts/screenshots.mjs --all --out /tmp/shots` for every slide of every theme, and add `--size 390x844` to see the phone layout.
+To check a change, run `node scripts/screenshots.mjs --all --out /tmp/shots` for every slide of every theme, and add `--size 390x844` to see the phone layout. To check one finished deck the way the skill does, run `node scripts/check.mjs path/to/deck.html`.

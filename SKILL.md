@@ -18,7 +18,8 @@ You write the slides. The engine (`template.html`) and the look (`themes/<id>.cs
 | `styles.md` | The theme catalog: what each one looks like and suits, and how to write a custom theme |
 | `slide-types.md` | The 14 layouts: HTML pattern, markdown syntax and content limits for each |
 | `example.md` | A sample source file that uses every layout |
-| `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck |
+| `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck, embedding any images |
+| `scripts/check.mjs` | Opens the finished deck in a browser and reports slides that are too full, missing images and errors |
 | `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all ten with a picker) |
 
 ## Workflow
@@ -64,8 +65,11 @@ Then assemble with the script:
 node <this-skill-dir>/scripts/assemble.mjs \
   --theme <id> --title "<deck title>" \
   --slides ./slides/.<basename>.slides.html \
-  --out ./slides/<basename>.html
+  --out ./slides/<basename>.html \
+  --assets <folder that contains the source markdown>
 ```
+
+Write image paths in the slides exactly as the markdown has them. The script finds them from the `--assets` folder and embeds them in the deck, so it stays one file that can be moved or emailed. If an image can't be found, the script prints a warning and the slide shows a labelled placeholder; carry on, and tell the user in your report.
 
 Delete the temporary slides file afterwards.
 
@@ -79,11 +83,28 @@ Delete the temporary slides file afterwards.
 | the `/* __THEME_CSS__ ... */` comment | the entire contents of `themes/<id>.css` |
 | the `<!-- __SLIDES__ ... -->` comment | your slide sections |
 
+Nothing embeds images on this path, so write each image path relative to the output file (a source's `./images/a.png` becomes `../images/a.png` in `./slides/`).
+
 ### 6. Check it and report
 
-If a browser tool is available (Playwright, Puppeteer or a browser MCP), open the file and screenshot the first slide, one dense middle slide and the last slide. Look for text that is clipped, overlapping or very small, and fix the slide content rather than the CSS.
+Run the checker on the finished deck:
 
-Report the output path, the slide count and the theme, and mention the keys: arrows or space to move, `O` for the overview, `N` for speaker notes, `F` for fullscreen, `Ctrl/⌘ P` to save a PDF.
+```bash
+node <this-skill-dir>/scripts/check.mjs ./slides/<basename>.html
+```
+
+It opens the deck at a laptop size and a phone size, saves a screenshot of every slide next to the deck in `.check/`, and lists:
+
+- **Too full**: the engine had to shrink a slide's type below 85% to fit. Split the slide or cut words, then assemble and check again.
+- **Tight**: shrunk a little. Fine to leave, but tighten if it's easy.
+- **Missing image**: say so in your report.
+- **Script errors**: there should be none. If there are, the slide HTML is malformed; fix it.
+
+Look at a few of the screenshots too (the first slide, the densest and the last) for anything the list can't catch, such as a headline that breaks awkwardly.
+
+If the checker says Playwright isn't installed, ask the user whether to install it into this skill's folder with `npm i --prefix <this-skill-dir> playwright`; it uses the Chrome they already have, so nothing else downloads. If they'd rather not, skip the check and suggest they open the deck and press `O` to look over every slide.
+
+Report the output path, the slide count, the theme, anything the checker flagged, and the keys: arrows or space to move, `O` for the overview, `N` for speaker notes, `F` for fullscreen, `Ctrl/⌘ P` to save a PDF.
 
 ## Composition rules
 
@@ -131,5 +152,4 @@ A deck is read from the back of a room. These rules are what keep it legible.
 
 - the source has fewer than three slides' worth of content
 - there is no title anywhere
-- the source mentions images you cannot find at the given paths
 - the user's request for a custom look conflicts with a theme they also named
