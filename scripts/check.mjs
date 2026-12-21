@@ -37,6 +37,7 @@ if (!chromium) {
 }
 
 async function launch() {
+  const args = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];   // some themes paint with WebGL; without a graphics chip Chrome needs to be told
   const attempts = [
     process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH },
     {},
@@ -44,11 +45,14 @@ async function launch() {
     { channel: 'msedge' },
   ].filter(Boolean);
   for (const options of attempts) {
-    try { return await chromium.launch(options); } catch {}
+    try { return await chromium.launch({ ...options, args }); } catch {}
   }
   console.error('Could not start a browser. Run `npx playwright install chromium`, or set CHROME_PATH to an installed Chrome.');
   process.exit(2);
 }
+
+/* Themes that draw say so while they are at it. */
+const drawn = page => page.waitForFunction(() => !document.documentElement.dataset.drawing, null, { timeout: 90000 }).catch(() => {});
 
 const name = basename(deck, '.html');
 const out = resolve(outOption || join(dirname(deck), '.check', name));
@@ -62,6 +66,7 @@ for (const [width, height] of sizes) {
   const errors = new Set();
   let fontsFailed = false;
   page.on('pageerror', error => errors.add(`Script error: ${error.message}`));
+  page.on('console', message => { if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) errors.add(`Script error: ${message.text().split('\n')[0]}`); });
   page.on('requestfailed', request => {
     const url = request.url();
     if (/fonts\.(googleapis|gstatic)\.com/.test(url)) fontsFailed = true;
@@ -70,6 +75,7 @@ for (const [width, height] of sizes) {
   await page.goto(pathToFileURL(deck).href);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
+  await drawn(page);
 
   const report = await page.evaluate(() => {
     const slides = [...document.querySelectorAll('.deck > .slide')];

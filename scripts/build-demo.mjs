@@ -1,37 +1,23 @@
 #!/usr/bin/env node
 // Builds samples/index.html: the sample deck with every theme included and a small
-// theme picker, so all ten can be compared in one file. Press T or use the picker.
+// theme picker, so they can all be compared in one file. Press T or use the picker.
 //   node scripts/build-demo.mjs [starting-theme-id]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assemble, themeIds } from './assemble.mjs';
+import { assemble, readTheme, themeIds } from './assemble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const order = ['sunset', 'riso', 'editorial', 'brutalist', 'metro', 'spec', 'blueprint', 'terminal', 'galaxy', 'anamorphic'];
+const order = ['pool', 'marble', 'plate', 'pattern', 'hall', 'sugar', 'riso', 'brutalist', 'metro', 'spec', 'blueprint', 'terminal', 'anamorphic'];
 const ids = [...order.filter(id => themeIds().includes(id)), ...themeIds().filter(id => !order.includes(id))];
 const first = process.argv[2] || ids[0];
+const slides = readFileSync(join(root, 'scripts', 'sample-slides.html'), 'utf8');
 
 const themes = ids.map(id => {
-  const css = readFileSync(join(root, 'themes', `${id}.css`), 'utf8').trim();
-  return {
-    id,
-    name: css.match(/^\s*name:\s*(.+)$/m)[1].trim(),
-    font: css.match(/<link href="([^"]+)"/)[1],
-    css,
-  };
+  const { name, link } = readTheme(id);
+  return { id, name, font: link.match(/href="([^"]+)"/)[1] };
 });
-
-let html = assemble({
-  theme: first,
-  title: 'fire-presentations',
-  slides: readFileSync(join(root, 'scripts', 'sample-slides.html'), 'utf8'),
-});
-
-// Every other theme goes in after the first one. Each is scoped to its own data-theme value.
-const firstCss = themes.find(theme => theme.id === first).css;
-const others = themes.filter(theme => theme.id !== first).map(theme => theme.css).join('\n\n');
-html = html.replace(firstCss, () => `${firstCss}\n\n${others}`);
+let html = assemble({ theme: [first, ...ids.filter(id => id !== first)], title: 'fire-presentations', slides });
 
 const picker = `
 <style>
@@ -57,7 +43,7 @@ const picker = `
 </div>
 <script>
 (() => {
-  const themes = ${JSON.stringify(themes.map(({ id, name, font }) => ({ id, name, font })))};
+  const themes = ${JSON.stringify(themes)};
   const root = document.documentElement;
   const picker = document.querySelector('.picker');
   const toggle = picker.querySelector('.picker__toggle');
@@ -73,10 +59,9 @@ const picker = `
       link.href = theme.font;
       document.head.append(link);
     }
-    root.dataset.theme = theme.id;
+    FP.use(theme.id);
     toggle.textContent = theme.name;
     menu.querySelectorAll('button').forEach(button => button.setAttribute('aria-current', button.dataset.id === theme.id));
-    refresh();
     document.fonts?.ready.then(refresh);
   }
 
@@ -94,7 +79,7 @@ const picker = `
   document.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Escape') open(false);
-    if (event.key.toLowerCase() === 't') {
+    if (event.key.toLowerCase() === 't' && !root.classList.contains('is-overview')) {
       const now = themes.findIndex(item => item.id === root.dataset.theme);
       apply(themes[(now + (event.shiftKey ? themes.length - 1 : 1)) % themes.length].id);
     }
