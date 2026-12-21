@@ -529,7 +529,7 @@
   .stat:first-child { padding-left: 0; border-left: 0; }
   .stat__value {
     font-family: var(--font-display);
-    font-size: calc(var(--u) * var(--stat-size) * var(--k-display));
+    font-size: calc(var(--u) * var(--stat-size) * var(--k-display) * var(--big, 1));
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
     line-height: 0.9;
@@ -692,6 +692,8 @@
   /* Full-bleed picture with the text set over a scrim. */
   .slide--image.is-full { grid-template-columns: minmax(0, 1fr); align-items: end; }
   .slide--image.is-full .media { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  /* The words take the bottom, so the caption moves to the top. */
+  .slide--image.is-full figcaption { inset: calc(var(--u) * 1.6) calc(var(--u) * 1.6) auto auto; z-index: 1; }
   .slide--image.is-full .media::after {
     content: '';
     position: absolute;
@@ -908,15 +910,27 @@
     .timeline::before { left: calc(var(--dot) / 2 - var(--rule)); right: auto; top: 0; bottom: 0; width: calc(var(--rule) * 2); height: auto; }
     .timeline__item { padding: 0 0 0 calc(var(--dot) + var(--u) * 1.6); }
     .table { font-size: calc(var(--u) * 1.45); }
-    .slide--image { align-content: start; align-items: start; }
+    .slide--image:not(.is-full) { align-content: start; align-items: start; }
+    .slide--image.is-full { align-content: end; }
+    .slide--image.is-full .media { height: auto; }
     .media { margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; height: 34dvh; align-self: start; }
-    .slide--image.is-flip .media { order: 0; margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; }
+    .slide--image.is-flip:not(.is-full) .media { order: 0; margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; }
     .slide--divider[data-index]::after { font-size: calc(var(--u) * 26); }
     .slide :where(:not(pre) > code) { white-space: normal; overflow-wrap: anywhere; }
     .ui__rail, .ui__section { display: none; }
     .is-overview .deck { --cols: 2; --scale: 0.45; }
     .ui__notes, .ui__help { font-size: calc(var(--ub) * 1.6); }
     .ui__help { min-width: 80vw; }
+  }
+
+  /* One long word in a narrow column would shrink a whole slide. In languages that are full of them,
+     small type may break such a word, where the browser knows how (the deck's lang attribute tells it). */
+  @supports (hyphenate-limit-chars: 12 4 4) {
+    :root:not(:lang(en)) :is(.list li, .slide__body p, .card__body, .stat__label, .stat__note, .flow__node small, .timeline__item p, .table td) {
+      hyphens: auto;
+      hyphenate-limit-chars: 12 4 4;
+    }
+    :root:not(:lang(en)) .slide :is(code, kbd) { hyphens: manual; }
   }
 }
 
@@ -1221,6 +1235,18 @@
 .is-measuring .slide { height: auto !important; min-height: 0 !important; }
 .is-measuring .media > * { display: none !important; }
 
+/* Themes with a script draw into each slide: .art lies behind the words, .over in front of them. */
+.slide > .art, .slide > .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.slide > .art { z-index: -1; }
+.slide > .over { z-index: 3; }
+.is-still [data-r] { transform: none !important; transition: none !important; animation: none !important; clip-path: none !important; }
+
+/* Just before printing, slides are laid out at the size of the page, so they can be fitted and drawn for it. */
+.is-print { --ub: 16px !important; }
+.is-print:not(.is-drawn) { --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
+.is-print .deck { width: 1600px; height: 900px; }
+.is-print .slide { width: 1600px; height: 900px; }
+
 /* An image that can't be found becomes a labelled placeholder instead of a broken-image icon.
    It is drawn on top of the theme's own picture background, in the theme's picture colour. */
 .media.is-missing > img { display: none !important; }
@@ -1246,6 +1272,7 @@
      size changes animate and auto-fit would measure the old sizes. */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition: none !important;
     scroll-behavior: auto !important;
@@ -1255,7 +1282,8 @@
 
 @media print {
   @page { size: 1600px 900px; margin: 0; }
-  :root { --ub: 16px !important; --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
+  :root { --ub: 16px !important; }
+  :root:not(.is-drawn) { --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
   html, body { height: auto; overflow: visible; }
   .deck { display: block; height: auto; overflow: visible; }
   .slide { width: 1600px; height: 900px; break-after: page; break-inside: avoid; }
@@ -1273,7 +1301,7 @@
     <p class="slide__kicker">fire-presentations</p>
     <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
     <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file you can present from any browser.</p>
-    <p class="slide__meta"><span>14 layouts</span><span>10 themes</span><span>No build step</span></p>
+    <p class="slide__meta"><span>14 layouts</span><span>13 themes</span><span>No build step</span></p>
     <aside class="notes"><p>Open by showing the source file next to this deck. The point lands faster when people see how little markdown it took.</p></aside>
   </section>
 
@@ -1330,7 +1358,7 @@
 <span class="f">label</span>: <span class="s">Layouts</span>
 
 <span class="k">[Stat]</span>
-<span class="f">value</span>: <span class="n">10</span>
+<span class="f">value</span>: <span class="n">13</span>
 <span class="f">label</span>: <span class="s">Themes</span>
 <span class="k">:::</span></code></pre>
     </figure>
@@ -1396,9 +1424,9 @@
         <p class="stat__note">From title slides to code and tables</p>
       </div>
       <div class="stat">
-        <p class="stat__value">10</p>
+        <p class="stat__value">13</p>
         <p class="stat__label">Themes</p>
-        <p class="stat__note">Each one a single block of CSS</p>
+        <p class="stat__note">Each one built around one idea</p>
       </div>
       <div class="stat">
         <p class="stat__value">1</p>
@@ -1646,6 +1674,7 @@
     root.dataset.slide = (slide.className.match(/slide--([\w-]+)/) || [])[1] || '';
     root.dataset.tone = style.getPropertyValue('--s-bg').trim() === getComputedStyle(root).getPropertyValue('--bg').trim() ? 'base' : 'feature';
 
+    document.dispatchEvent(new CustomEvent('deck:slide', { detail: { n, slide } }));
     if (root.classList.contains('is-overview')) slide.scrollIntoView({ block: 'nearest' });
     else setHash(n);
   }
@@ -1669,8 +1698,31 @@
 
   /* Printing, the overview and reduced motion all need every slide in its finished state. */
   const seeAll = () => slides.forEach(slide => slide.classList.add('is-seen'));
-  addEventListener('beforeprint', seeAll);
   if (reduced.matches) seeAll();
+
+  /* ---- Printing ----
+     Every slide becomes a 1600 by 900 page. Just before that, the slides are laid out, fitted
+     and drawn at the size of the page, with the phone rules switched off. */
+  const phoneRules = [];
+  const findPhoneRules = rules => {
+    for (const rule of rules) {
+      if (rule.media && /max-aspect-ratio/.test(rule.media.mediaText)) phoneRules.push([rule.media, rule.media.mediaText]);
+      else if (rule.cssRules) findPhoneRules(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) { try { findPhoneRules(sheet.cssRules); } catch { /* the font sheet lives on another site */ } }
+  addEventListener('beforeprint', () => {
+    if (root.classList.contains('is-overview')) overview(false);
+    seeAll();
+    phoneRules.forEach(([media]) => { media.mediaText = 'not all'; });
+    root.classList.add('is-print');
+    fit();
+  });
+  addEventListener('afterprint', () => {
+    phoneRules.forEach(([media, text]) => { media.mediaText = text; });
+    root.classList.remove('is-print');
+    fit();
+  });
 
   /* ---- Overview ---- */
   function overview(on) {
@@ -1746,28 +1798,44 @@
      Each slide is measured at its natural height (see .is-measuring in the CSS) against a
      16:9 stage, so a deck fits the same way on a tall laptop screen, a projector and a PDF page. */
   const TEXT = 'h1, h2, h3, h4, p, li, pre, td, th, blockquote, figcaption, strong, small, b, dt, dd';
+  const tooWide = node => node.scrollWidth > node.clientWidth + 1;
+  const tableTooWide = table => { const box = table.parentElement, { paddingLeft, paddingRight } = getComputedStyle(box); return table.offsetWidth > box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 2; };
   const overflows = (slide, limit) =>
-    slide.getBoundingClientRect().height > limit ||
-    [...slide.querySelectorAll(TEXT)].some(node => node.scrollWidth > node.clientWidth + 1);
+    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide);
+  const fontsIn = () => [...(document.fonts || [])].filter(face => face.status === 'loaded').length;
+  let fontsAtFit = 0;
   function fit() {
     if (root.classList.contains('is-overview')) return;
+    fontsAtFit = fontsIn();
     const keep = deck.scrollTop;
-    const stage = narrow.matches ? Infinity : Math.min(innerWidth, innerHeight * 1.7778) * 0.5625;
+    const stage = root.classList.contains('is-print') ? 900 : narrow.matches ? Infinity : Math.min(innerWidth, innerHeight * 1.7778) * 0.5625;
     const limit = Math.min(deck.clientHeight, stage) + 1;
     const scale = slides.map(() => 1);
+    document.dispatchEvent(new Event('deck:fit'));
     root.classList.add('is-measuring');
-    slides.forEach(slide => slide.style.removeProperty('--fit'));
-    for (let pass = 0; pass < 10; pass++) {
+    slides.forEach(slide => { slide.style.removeProperty('--fit'); slide.style.removeProperty('--big'); });
+    /* The big type gives way first: --big shrinks figures that are too wide for their column and, in
+       themes that ask for it, the headline. Only then does --fit shrink everything on the slide. */
+    const big = slides.map(() => 1), drawn = root.classList.contains('is-drawn');
+    const loud = slides.map(slide => [...slide.querySelectorAll('.stat__value')]);
+    for (let pass = 0; pass < 24; pass++) {
       const tight = slides.map((slide, n) => scale[n] > 0.62 && overflows(slide, limit));
       if (!tight.includes(true)) break;
       tight.forEach((yes, n) => {
         if (!yes) return;
+        const wide = loud[n].some(tooWide);
+        if (big[n] > (wide ? 0.42 : 0.6) && (drawn || wide)) {
+          big[n] = +(big[n] - 0.05).toFixed(2);
+          slides[n].style.setProperty('--big', big[n]);
+          return;
+        }
         scale[n] = +(scale[n] - 0.04).toFixed(2);
         slides[n].style.setProperty('--fit', scale[n]);
       });
     }
     root.classList.remove('is-measuring');
     deck.scrollTop = keep;
+    document.dispatchEvent(new Event('deck:fitted'));
   }
   /* Refit whenever the layout can have changed: the window, late fonts, late images. */
   let fitTimer;
@@ -1776,12 +1844,22 @@
   addEventListener('load', refit);
   document.fonts?.ready.then(fit);
   document.fonts?.addEventListener?.('loadingdone', refit);
+  /* Safari doesn't announce late fonts, so count them now and then until none can still be coming. */
+  let fontTimer;
+  function watchFonts(wait = 200) {
+    clearTimeout(fontTimer);
+    if (fontsIn() !== fontsAtFit) refit();
+    if (wait < 30000) fontTimer = setTimeout(watchFonts, wait, wait * 1.3);
+  }
   fit();
+  watchFonts();
 
-  /* ---- Refresh hook ----
+  /* ---- Hooks ----
      Dispatch a "deck:refresh" event on document after changing the theme or a slide's
-     content at runtime, and the frame colours and the fit are worked out again. */
-  document.addEventListener('deck:refresh', () => { const n = current; current = -1; select(n); fit(); });
+     content at runtime, and the frame colours and the fit are worked out again.
+     The engine itself announces "deck:slide" (detail: n and slide) when a slide comes on stage,
+     "deck:fit" just before the slides are measured and "deck:fitted" once their size is final. */
+  document.addEventListener('deck:refresh', () => { const n = current; current = -1; select(n); fit(); watchFonts(); });
 
   /* ---- Deep links: deck.html#7 opens on slide 7 ---- */
   const fromHash = () => clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);

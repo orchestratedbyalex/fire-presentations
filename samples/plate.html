@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="plate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fire-presentations</title>
+<script>document.documentElement.classList.add('js')</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cutive+Mono&family=La+Belle+Aurore&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* fire-presentations engine.
+   Two cascade layers: `engine` holds layout and behaviour, `theme` holds the look.
+   A theme always wins over the engine, and anything written outside a layer
+   (per-deck tweaks, print, reduced motion) wins over both. */
+@layer engine, theme;
+
+@layer engine {
+
+  /* ---------- Stage ----------
+     --ub is the stage unit. A slide is always at least 100ub wide and 56.25ub tall,
+     so anything sized in units scales with the screen like a real 16:9 stage. */
+  :root {
+    --ub: min(1vw, 1.7778vh);
+    --u: var(--ub);
+    --pad-x: calc(var(--ub) * 7);
+    --pad-y: calc(var(--ub) * 6.5);
+
+    /* Theme contract: every theme sets these. */
+    --bg: #ffffff;
+    --fg: #111111;
+    --fg-dim: #5c5c5c;
+    --accent: #111111;
+    --accent-fg: #ffffff;
+    --line: color-mix(in srgb, var(--fg) 18%, transparent);
+    --surface: color-mix(in srgb, var(--fg) 5%, transparent);
+
+    --feature-bg: var(--fg);
+    --feature-fg: var(--bg);
+    --feature-dim: color-mix(in srgb, var(--feature-fg) 65%, transparent);
+    --feature-accent: var(--feature-fg);
+    --feature-accent-fg: var(--feature-bg);
+    --feature-line: color-mix(in srgb, var(--feature-fg) 22%, transparent);
+    --feature-surface: color-mix(in srgb, var(--feature-fg) 8%, transparent);
+
+    --font-display: system-ui, sans-serif;
+    --font-title: var(--font-display);
+    --font-body: system-ui, sans-serif;
+    --font-label: var(--font-body);
+    --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Sizes are plain numbers, in stage units. */
+    --display-size: 9;
+    --display-weight: 700;
+    --display-tracking: -0.03em;
+    --display-leading: 0.96;
+    --display-case: none;
+    --title-size: 4.6;
+    --title-weight: 700;
+    --title-tracking: -0.025em;
+    --title-leading: 1.02;
+    --statement-size: 6.2;
+    --quote-size: 4.8;
+    --stat-size: 10;
+    --lede-size: 1.9;
+    --body-size: 1.5;
+    --body-weight: 400;
+    --body-leading: 1.45;
+    --label-size: 0.95;
+    --label-weight: 500;
+    --label-tracking: 0;
+    --label-case: none;
+    --code-size: 1.3;
+
+    --radius: calc(var(--ub) * 0.9);
+    --rule: max(1px, calc(var(--ub) * 0.08));
+
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --dur: 0.6s;
+    --stagger: 60ms;
+    --rise: calc(var(--ub) * 1.2);
+
+    /* Portrait multipliers (see the portrait block below). */
+    --k-display: 1;
+    --k-title: 1;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+
+  body {
+    color: var(--fg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .deck {
+    height: 100dvh;
+    overflow: hidden auto;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    outline: none;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+
+  /* ---------- Slide ---------- */
+  .slide {
+    --u: calc(var(--ub) * var(--fit, 1));
+    --s-bg: var(--bg);
+    --s-fg: var(--fg);
+    --s-dim: var(--fg-dim);
+    --s-accent: var(--accent);
+    --s-accent-fg: var(--accent-fg);
+    --s-line: var(--line);
+    --s-surface: var(--surface);
+
+    position: relative;
+    isolation: isolate;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--u) * 3.2);
+    padding: var(--pad-y) var(--pad-x);
+    background: var(--s-bg);
+    color: var(--s-fg);
+    font-size: calc(var(--u) * var(--body-size));
+    font-weight: var(--body-weight);
+    line-height: var(--body-leading);
+  }
+
+  /* Hero and divider slides use the theme's "feature" tone unless told otherwise. */
+  .slide:where(.slide--hero, .slide--divider, [data-tone="feature"]):where(:not([data-tone="base"])) {
+    --s-bg: var(--feature-bg);
+    --s-fg: var(--feature-fg);
+    --s-dim: var(--feature-dim);
+    --s-accent: var(--feature-accent);
+    --s-accent-fg: var(--feature-accent-fg);
+    --s-line: var(--feature-line);
+    --s-surface: var(--feature-surface);
+  }
+
+  .notes { display: none; }
+
+  /* ---------- Type ---------- */
+  .slide__kicker,
+  .slide__meta,
+  .card__tag,
+  .split__tag,
+  .split__mid,
+  .timeline__when,
+  .agenda__note,
+  .code__bar,
+  .stat__label,
+  .quote__by,
+  .media figcaption,
+  .table thead th {
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: var(--label-case);
+    line-height: 1.3;
+  }
+
+  .slide__kicker { color: var(--s-accent); }
+
+  .slide__display {
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * var(--display-size) * var(--k-display));
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: var(--display-leading);
+    text-transform: var(--display-case);
+    text-wrap: balance;
+  }
+
+  .slide__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--title-size) * var(--k-title));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: var(--title-leading);
+    text-wrap: balance;
+  }
+
+  .slide__lede {
+    font-size: calc(var(--u) * var(--lede-size));
+    line-height: 1.4;
+    color: var(--s-dim);
+    max-width: 34em;
+    text-wrap: pretty;
+  }
+
+  .slide__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--u) * 0.6) calc(var(--u) * 2.6);
+    color: var(--s-dim);
+  }
+
+  .slide__foot {
+    font-size: calc(var(--u) * var(--lede-size));
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* Every element set in the display face shares its width and case tokens. */
+  :where(.slide__display, .slide__title, .statement, .quote, .stat__value, .card__title, .split__title, .agenda__title, .timeline__title, .flow__node strong) {
+    font-stretch: var(--display-stretch, normal);
+    text-transform: var(--title-case, none);
+  }
+  :where(.slide__display, .stat__value) { text-transform: var(--display-case); }
+  :where(.slide__kicker, .slide__meta, .card__tag, .split__tag, .split__mid, .timeline__when, .agenda__note, .code__bar, .stat__label, .quote__by, .media figcaption, .table thead th, .ui) {
+    font-stretch: var(--label-stretch, normal);
+  }
+
+  .slide__head {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.5);
+  }
+
+  .slide :where(em) { font-style: italic; }
+  .slide :where(strong) { font-weight: 700; color: var(--s-fg); }
+  .slide :where(a) { color: inherit; text-decoration-thickness: var(--rule); text-underline-offset: 0.18em; }
+  .slide :where(mark) { background: var(--s-accent); color: var(--s-accent-fg); padding: 0 0.18em; }
+
+  .slide :where(code, kbd) { font-family: var(--font-code); font-size: 0.88em; }
+  .slide :where(:not(pre) > code) {
+    padding: 0.12em 0.4em;
+    border-radius: calc(var(--radius) * 0.4);
+    background: var(--s-surface);
+    box-shadow: inset 0 0 0 var(--rule) var(--s-line);
+    font-style: normal;
+    white-space: nowrap;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .slide :where(kbd) {
+    display: inline-block;
+    min-width: 1.9em;
+    padding: 0.15em 0.5em;
+    text-align: center;
+    border: var(--rule) solid var(--s-line);
+    border-bottom-width: calc(var(--rule) * 2.5);
+    border-radius: calc(var(--radius) * 0.5);
+    background: var(--s-surface);
+  }
+
+  /* ---------- Layout: hero, divider, statement, quote ---------- */
+  .slide--hero,
+  .slide--divider {
+    gap: calc(var(--u) * 2.4);
+  }
+  .slide--hero .slide__lede,
+  .slide--divider .slide__lede { max-width: 30em; }
+  .slide--hero .slide__meta { margin-top: calc(var(--u) * 1.6); }
+
+  /* Sections are a real sequence, so a divider may carry its number. */
+  .slide--divider[data-index]::after {
+    content: attr(data-index);
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--pad-x) * 0.8);
+    bottom: calc(var(--pad-y) * 0.2);
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 34);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: var(--rule) var(--s-line);
+  }
+
+  .statement {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--statement-size) * var(--k-display));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.04;
+    max-width: 15em;
+    text-wrap: balance;
+  }
+
+  .quote {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * var(--quote-size) * var(--k-display));
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+    max-width: 17em;
+    text-wrap: balance;
+    quotes: '\201C' '\201D';
+  }
+  .quote p { text-indent: -0.42em; }
+  .quote p::before { content: open-quote; }
+  .quote p::after { content: close-quote; }
+
+  .quote__by {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--u) * 0.4) calc(var(--u) * 1.4);
+    color: var(--s-dim);
+  }
+  .quote__by strong { font-weight: inherit; }
+
+  /* ---------- Layout: content, agenda, code (head beside body) ---------- */
+  .slide--content,
+  .slide--agenda,
+  .slide--code {
+    display: grid;
+    grid-template-columns: var(--side-cols, minmax(0, 5fr) minmax(0, 7fr));
+    align-content: center;
+    align-items: start;
+    gap: calc(var(--u) * 3.2) calc(var(--u) * 6);
+  }
+  /* A slide with only a head, or one marked .is-stack, runs full width. */
+  .slide--content:not(:has(> .slide__body)),
+  .slide.is-stack:where(.slide--content, .slide--agenda, .slide--code) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slide__body { display: grid; gap: calc(var(--u) * 2); }
+  .slide__body > p { max-width: 36em; text-wrap: pretty; color: var(--s-dim); font-size: calc(var(--u) * 1.7); }
+
+  .list {
+    list-style: none;
+    display: grid;
+    font-size: calc(var(--u) * 2.05);
+    line-height: 1.25;
+  }
+  .list > li {
+    position: relative;
+    padding: calc(var(--u) * 1.35) 0 calc(var(--u) * 1.35) calc(var(--u) * 3);
+    border-top: var(--rule) solid var(--s-line);
+    text-wrap: pretty;
+  }
+  .list > li:last-child { border-bottom: var(--rule) solid var(--s-line); }
+  .list > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--u) * 1.35 + 0.62em);
+    width: calc(var(--u) * 1.4);
+    height: calc(var(--rule) * 2);
+    background: var(--s-accent);
+  }
+  ol.list { counter-reset: item; }
+  ol.list > li { counter-increment: item; }
+  ol.list > li::before {
+    content: counter(item);
+    top: calc(var(--u) * 1.35);
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--s-accent);
+    font-family: var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .list small {
+    display: block;
+    margin-top: calc(var(--u) * 0.35);
+    font-size: calc(var(--u) * 1.3);
+    line-height: 1.4;
+    color: var(--s-dim);
+  }
+
+  .agenda {
+    list-style: none;
+    counter-reset: agenda;
+    display: grid;
+  }
+  .agenda > li {
+    counter-increment: agenda;
+    display: grid;
+    grid-template-columns: calc(var(--u) * 4) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 1.5) 0;
+    border-top: var(--rule) solid var(--s-line);
+  }
+  .agenda > li:last-child { border-bottom: var(--rule) solid var(--s-line); }
+  .agenda > li::before {
+    content: counter(agenda, decimal-leading-zero);
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
+    font-variant-numeric: tabular-nums;
+    color: var(--s-dim);
+  }
+  .agenda__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.7);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .agenda__note { color: var(--s-dim); }
+
+  .code {
+    overflow: hidden;
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
+    background: var(--s-surface);
+    font-family: var(--font-code);
+  }
+  .code__bar {
+    padding: calc(var(--u) * 1) calc(var(--u) * 1.8);
+    border-bottom: var(--rule) solid var(--s-line);
+    color: var(--s-dim);
+  }
+  .code pre {
+    padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8);
+    overflow: hidden;
+    font-family: inherit;
+    font-size: calc(var(--u) * var(--code-size));
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+  }
+  .code pre code { font: inherit; }
+  .code :where(.c) { color: var(--code-c, var(--s-dim)); font-style: italic; }
+  .code :where(.k) { color: var(--code-k, var(--s-accent)); }
+  .code :where(.s) { color: var(--code-s, inherit); }
+  .code :where(.n) { color: var(--code-n, inherit); }
+  .code :where(.f) { color: var(--code-f, inherit); font-weight: 600; }
+  .code pre mark {
+    display: inline-block;
+    width: calc(100% + var(--u) * 3.6);
+    margin: 0 calc(var(--u) * -1.8);
+    padding: 0 calc(var(--u) * 1.8);
+    background: color-mix(in srgb, var(--s-accent) 16%, transparent);
+    box-shadow: inset calc(var(--u) * 0.3) 0 0 var(--s-accent);
+    color: inherit;
+  }
+
+  /* ---------- Layout: cards, split, stats, flow, timeline, table (head above body) ---------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: calc(var(--u) * 1.6);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1);
+    min-height: calc(var(--u) * 19);
+    padding: calc(var(--u) * 2.4);
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
+    background: var(--s-surface);
+  }
+  .card__tag { color: var(--s-accent); }
+  .card__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.6);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .card__body {
+    margin-top: auto;
+    color: var(--s-dim);
+    text-wrap: pretty;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: calc(var(--u) * 2.4);
+  }
+  .split:not(:has(> .split__mid)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split__side {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 2.6);
+    border: var(--rule) solid var(--s-line);
+    border-radius: var(--radius);
+  }
+  .split__side--win {
+    --s-dim: color-mix(in srgb, var(--s-bg) 72%, transparent);
+    --s-line: color-mix(in srgb, var(--s-bg) 24%, transparent);
+    --win-fg: var(--s-bg);
+    border-color: var(--s-fg);
+    background: var(--s-fg);
+    color: var(--win-fg);
+  }
+  .split__side--win :where(strong) { color: inherit; }
+  .split__tag { color: var(--s-dim); }
+  .split__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.8);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.08;
+  }
+  .split__side > p:not([class]) { color: var(--s-dim); text-wrap: pretty; }
+  .split__side .list { font-size: calc(var(--u) * 1.6); margin-top: auto; }
+  .split__side .list > li { padding-block: calc(var(--u) * 0.9); }
+  .split__side .list > li::before { top: calc(var(--u) * 0.9 + 0.62em); }
+  .split__side--win .list > li::before { background: currentColor; }
+  .split__mid { align-self: center; color: var(--s-dim); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.9);
+    padding: calc(var(--u) * 0.4) calc(var(--u) * 2.4);
+    border-left: var(--rule) solid var(--s-line);
+  }
+  .stat:first-child { padding-left: 0; border-left: 0; }
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * var(--stat-size) * var(--k-display) * var(--big, 1));
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 0.9;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .stat__value small { font-size: 0.34em; letter-spacing: 0; margin-left: 0.12em; }
+  .stat__label { margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 1.5); color: var(--s-fg); }
+  .stat__note { font-size: calc(var(--u) * 1.25); color: var(--s-dim); text-wrap: pretty; }
+
+  .flow {
+    --flow-gap: calc(var(--u) * 3.4);
+    counter-reset: flow;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--flow-gap);
+  }
+  .flow__node {
+    counter-increment: flow;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.7);
+    min-height: calc(var(--u) * 12);
+    padding: calc(var(--u) * 1.8);
+    border: var(--rule) solid var(--s-fg);
+    border-radius: var(--radius);
+  }
+  .flow__node::before {
+    content: counter(flow);
+    font-family: var(--font-label);
+    font-size: calc(var(--u) * var(--label-size));
+    font-variant-numeric: tabular-nums;
+    color: var(--s-dim);
+  }
+  .flow__node strong {
+    margin-top: calc(var(--u) * 1.6);
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.2);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .flow__node small { font-size: calc(var(--u) * 1.2); line-height: 1.35; color: var(--s-dim); }
+  /* The arrow is drawn in the gap before each node except the first. */
+  .flow__node + .flow__node::after {
+    content: '';
+    position: absolute;
+    right: calc(100% + var(--u) * 0.5);
+    top: 50%;
+    width: calc(var(--flow-gap) - var(--u) * 1);
+    height: calc(var(--u) * 1);
+    translate: 0 -50%;
+    background: var(--s-fg);
+    -webkit-mask:
+      linear-gradient(#000, #000) left center / calc(100% - var(--u) * 0.5) calc(var(--rule) * 1.5) no-repeat,
+      conic-gradient(from 240deg at 100% 50%, #000 60deg, #0000 0) right center / calc(var(--u) * 0.9) 100% no-repeat;
+    mask:
+      linear-gradient(#000, #000) left center / calc(100% - var(--u) * 0.5) calc(var(--rule) * 1.5) no-repeat,
+      conic-gradient(from 240deg at 100% 50%, #000 60deg, #0000 0) right center / calc(var(--u) * 0.9) 100% no-repeat;
+  }
+
+  .timeline {
+    --dot: calc(var(--u) * 1.3);
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--dot) / 2 - var(--rule));
+    height: calc(var(--rule) * 2);
+    background: var(--s-line);
+  }
+  .timeline__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.7);
+    padding: calc(var(--dot) + var(--u) * 2) calc(var(--u) * 2.4) 0 0;
+  }
+  .timeline__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border: calc(var(--rule) * 2) solid var(--s-fg);
+    border-radius: 50%;
+    background: var(--s-bg);
+  }
+  .timeline__item.is-now::before { border-color: var(--s-accent); background: var(--s-accent); }
+  .timeline__when { color: var(--s-dim); font-variant-numeric: tabular-nums; }
+  .timeline__title {
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 2.3);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    line-height: 1.1;
+  }
+  .timeline__item > p:not([class]) { font-size: calc(var(--u) * 1.3); color: var(--s-dim); text-wrap: pretty; }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(var(--u) * 1.6);
+    font-variant-numeric: tabular-nums;
+  }
+  .table th,
+  .table td {
+    padding: calc(var(--u) * 1.05) calc(var(--u) * 2) calc(var(--u) * 1.05) 0;
+    border-bottom: var(--rule) solid var(--s-line);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .table thead th { color: var(--s-dim); border-bottom-color: var(--s-fg); }
+  .table tbody th { font-weight: 600; }
+  .table td { color: var(--s-dim); }
+  .table :where(.is-hl) { color: var(--s-accent); font-weight: 600; }
+
+  /* ---------- Layout: image ---------- */
+  .slide--image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--u) * 6);
+  }
+  .media {
+    position: relative;
+    align-self: stretch;
+    margin: calc(var(--pad-y) * -1) 0 calc(var(--pad-y) * -1) calc(var(--pad-x) * -1);
+    overflow: hidden;
+    background: var(--s-surface);
+    color: var(--s-fg);
+  }
+  .media > :where(img, video, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media figcaption {
+    position: absolute;
+    left: calc(var(--u) * 1.6);
+    bottom: calc(var(--u) * 1.6);
+    padding: calc(var(--u) * 0.5) calc(var(--u) * 0.9);
+    background: var(--s-bg);
+    color: var(--s-fg);
+  }
+  .slide--image.is-flip .media {
+    order: 2;
+    margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) calc(var(--pad-y) * -1) 0;
+  }
+  /* Full-bleed picture with the text set over a scrim. */
+  .slide--image.is-full { grid-template-columns: minmax(0, 1fr); align-items: end; }
+  .slide--image.is-full .media { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  /* The words take the bottom, so the caption moves to the top. */
+  .slide--image.is-full figcaption { inset: calc(var(--u) * 1.6) calc(var(--u) * 1.6) auto auto; z-index: 1; }
+  .slide--image.is-full .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--s-bg) 92%, transparent), transparent 70%);
+  }
+
+  /* ---------- Reveal ----------
+     The engine tags every reveal target with [data-r] and an index --i. */
+  .js [data-r] {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  .js .is-seen [data-r] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur) var(--ease) calc(var(--i, 0) * var(--stagger)),
+      transform var(--dur) var(--ease) calc(var(--i, 0) * var(--stagger));
+  }
+  /* The one orchestrated moment: big type wipes up into place. */
+  .js :is(.slide__display, .statement, .quote)[data-r] {
+    opacity: 1;
+    transform: translateY(0.18em);
+    clip-path: inset(0 -1em 100% -1em);
+  }
+  .js .is-seen :is(.slide__display, .statement, .quote)[data-r] {
+    transform: none;
+    clip-path: inset(-0.3em -1em -0.4em -1em);
+    transition:
+      clip-path 0.9s var(--ease) calc(var(--i, 0) * var(--stagger)),
+      transform 0.9s var(--ease) calc(var(--i, 0) * var(--stagger));
+  }
+
+  /* ---------- Deck UI ---------- */
+  .ui {
+    --ui-fg: var(--fg);
+    --ui-dim: var(--fg-dim);
+    --ui-accent: var(--accent);
+    --ui-bg: var(--bg);
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    color: var(--ui-fg);
+    font-family: var(--font-label);
+    font-size: calc(var(--ub) * var(--label-size));
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: var(--label-case);
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .ui > * { position: absolute; }
+  .ui__title { left: var(--pad-x); top: calc(var(--ub) * 2.8); transition: opacity 0.4s; }
+  [data-slide="hero"] .ui__title { opacity: 0; }
+  /* A bleeding picture owns the corners, so the labels step aside. */
+  [data-slide="image"] :is(.ui__title, .ui__section, .ui__count) { opacity: 0; }
+  .ui__section { right: var(--pad-x); top: calc(var(--ub) * 2.8); color: var(--ui-dim); transition: opacity 0.4s; }
+  .ui__count {
+    left: var(--pad-x);
+    bottom: calc(var(--ub) * 2.8);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-dim);
+    transition: opacity 0.4s;
+  }
+  .ui__count b { font-weight: inherit; color: var(--ui-fg); }
+  .ui__hint {
+    left: 50%;
+    bottom: calc(var(--ub) * 2.8);
+    translate: -50% 0;
+    white-space: nowrap;
+    color: var(--ui-dim);
+    transition: opacity 0.6s;
+  }
+  .ui__hint.is-gone { opacity: 0; }
+  .ui__progress {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--ub) * 0.3);
+    background: color-mix(in srgb, var(--ui-fg) 12%, transparent);
+  }
+  .ui__progress i {
+    display: block;
+    height: 100%;
+    background: var(--ui-accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.5s var(--ease);
+  }
+  .ui__rail {
+    right: calc(var(--ub) * 2.4);
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--ub) * 0.75);
+    pointer-events: auto;
+  }
+  .ui__dot {
+    position: relative;
+    width: calc(var(--ub) * 0.55);
+    height: calc(var(--ub) * 0.55);
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-fg);
+    opacity: 0.28;
+    cursor: pointer;
+    transition: opacity 0.3s, scale 0.3s, background 0.3s;
+  }
+  .ui__dot::after { content: ''; position: absolute; inset: calc(var(--ub) * -0.4); }
+  .ui__dot:hover { opacity: 0.7; }
+  .ui__dot[aria-current="true"] { opacity: 1; scale: 1.6; background: var(--ui-accent); }
+  .ui__dot:focus-visible,
+  .slide:focus-visible { outline: calc(var(--ub) * 0.2) solid var(--ui-accent, var(--accent)); outline-offset: calc(var(--ub) * 0.3); }
+  .ui.is-long .ui__rail { display: none; }
+
+  /* Speaker notes drawer and shortcut sheet. */
+  .ui__notes,
+  .ui__help {
+    pointer-events: auto;
+    font-family: var(--font-body);
+    font-size: calc(var(--ub) * 1.5);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.5;
+    color: var(--bg);
+    background: color-mix(in srgb, var(--fg) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .ui__notes {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 42dvh;
+    overflow: auto;
+    padding: calc(var(--ub) * 2.4) var(--pad-x) calc(var(--ub) * 3);
+    translate: 0 100%;
+    visibility: hidden;
+    transition: translate 0.4s var(--ease), visibility 0.4s;
+  }
+  .ui__notes:empty::before { content: 'No notes for this slide.'; opacity: 0.6; }
+  .is-notes .ui__notes { translate: 0; visibility: visible; }
+  .ui__help {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    min-width: calc(var(--ub) * 36);
+    padding: calc(var(--ub) * 2.6) calc(var(--ub) * 3);
+    border-radius: var(--radius);
+    display: none;
+  }
+  .is-help .ui__help { display: block; }
+  .ui__help dl { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--ub) * 0.8) calc(var(--ub) * 2.4); }
+  .ui__help dt { font-family: var(--font-code); font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
+
+  /* ---------- Overview ---------- */
+  .is-overview .deck {
+    --cols: 4;
+    --scale: 0.215;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), calc(100vw * var(--scale)));
+    grid-auto-rows: calc(100dvh * var(--scale));
+    gap: 2vw;
+    align-content: start;
+    padding: 4vw;
+    scroll-snap-type: none;
+    background: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  }
+  .is-overview .slide {
+    width: 100vw;
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+    cursor: pointer;
+    scroll-margin: 6vw;
+  }
+  .is-overview .slide.is-current { outline: calc(1px / var(--scale) * 3) solid var(--accent); outline-offset: calc(1px / var(--scale) * 3); }
+  .is-overview .slide * { pointer-events: none; }
+  .is-overview .ui > :not(.ui__help) { display: none; }
+
+  /* ---------- Portrait (phones) ---------- */
+  @media screen and (max-aspect-ratio: 5/6) {
+    :root {
+      --ub: min(2.35vw, 1.3vh);
+      --pad-x: calc(var(--ub) * 3.6);
+      --pad-y: calc(var(--ub) * 7);
+      --k-display: 0.62;
+      --k-title: 0.72;
+    }
+    .slide { gap: calc(var(--u) * 2.4); }
+    .slide--content,
+    .slide--agenda,
+    .slide--code,
+    .slide--image { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2.4); }
+    .cards { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.2); }
+    .card { min-height: 0; padding: calc(var(--u) * 1.8); gap: calc(var(--u) * 0.6); }
+    .card__body { margin-top: 0; }
+    .split,
+    .split:not(:has(> .split__mid)) { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.4); }
+    .split__mid { justify-self: center; }
+    .split__side { padding: calc(var(--u) * 1.8); }
+    .split__side .list { margin-top: 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--u) * 3); }
+    .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .flow { grid-auto-flow: row; --flow-gap: calc(var(--u) * 1.2); }
+    .flow__node { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 0.4) calc(var(--u) * 1.2); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6); }
+    .flow__node strong { margin-top: 0; }
+    .flow__node small { flex-basis: 100%; }
+    .flow__node + .flow__node::after { display: none; }
+    .timeline { grid-auto-flow: row; gap: calc(var(--u) * 2); }
+    .timeline::before { left: calc(var(--dot) / 2 - var(--rule)); right: auto; top: 0; bottom: 0; width: calc(var(--rule) * 2); height: auto; }
+    .timeline__item { padding: 0 0 0 calc(var(--dot) + var(--u) * 1.6); }
+    .table { font-size: calc(var(--u) * 1.45); }
+    .slide--image:not(.is-full) { align-content: start; align-items: start; }
+    .slide--image.is-full { align-content: end; }
+    .slide--image.is-full .media { height: auto; }
+    .media { margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; height: 34dvh; align-self: start; }
+    .slide--image.is-flip:not(.is-full) .media { order: 0; margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; }
+    .slide--divider[data-index]::after { font-size: calc(var(--u) * 26); }
+    .slide :where(:not(pre) > code) { white-space: normal; overflow-wrap: anywhere; }
+    .ui__rail, .ui__section { display: none; }
+    .is-overview .deck { --cols: 2; --scale: 0.45; }
+    .ui__notes, .ui__help { font-size: calc(var(--ub) * 1.6); }
+    .ui__help { min-width: 80vw; }
+  }
+
+  /* One long word in a narrow column would shrink a whole slide. In languages that are full of them,
+     small type may break such a word, where the browser knows how (the deck's lang attribute tells it). */
+  @supports (hyphenate-limit-chars: 12 4 4) {
+    :root:not(:lang(en)) :is(.list li, .slide__body p, .card__body, .stat__label, .stat__note, .flow__node small, .timeline__item p, .table td) {
+      hyphens: auto;
+      hyphenate-limit-chars: 12 4 4;
+    }
+    :root:not(:lang(en)) .slide :is(code, kbd) { hyphens: manual; }
+  }
+}
+
+/*! fire-presentations theme
+    name:    Glass Plate
+    id:      plate
+    fonts:   <link href="https://fonts.googleapis.com/css2?family=Cutive+Mono&family=La+Belle+Aurore&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    script:  ../drawing/kit.js ../drawing/stars.js plate.js
+*/
+@layer theme {
+  [data-theme="plate"] {
+    --ink: #15181b; --red: #ab141b; --blue: #1b3d93; --green: #0b6040; --slip: #f4f3ee;
+    --bg: #cdd3d0; --fg: var(--ink); --fg-dim: var(--ink); --accent: var(--red); --accent-fg: #fff; --line: rgba(21,24,27,.45); --surface: var(--slip);
+    --feature-bg: var(--bg); --feature-fg: var(--ink); --feature-dim: var(--ink); --feature-accent: var(--red); --feature-line: var(--line); --feature-surface: var(--slip);
+    --font-display: 'Old Standard TT', 'Times New Roman', serif; --font-body: 'Old Standard TT', 'Times New Roman', serif; --font-label: 'La Belle Aurore', 'Segoe Script', cursive; --font-code: 'Cutive Mono', 'Courier New', monospace;
+    --display-weight: 400; --display-tracking: -.026em; --display-leading: .95; --title-weight: 400; --title-tracking: -.016em; --title-leading: 1;
+    --lede-size: 3; --body-size: 2.2; --body-weight: 400; --label-size: 2.6; --label-weight: 400; --code-size: 1.55;
+    --radius: 0px; --rule: 1px; --dur: .7s; --stagger: 80ms; --rise: 0px; --pad-x: calc(var(--ub) * 6); --pad-y: calc(var(--ub) * 5.4);
+
+    /* The plate lies behind the whole deck and is exposed again for every slide. */
+    .plate { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .deck { position: relative; z-index: 1; }
+    .ui > :not(.ui__notes, .ui__help) { display: none; }
+    .slide { background: none; color: var(--ink); --s-fg: var(--ink); --s-dim: var(--ink); --s-accent: var(--red); }
+    &:is(.is-overview, .is-print) .slide { background: var(--bg) var(--still, none) center / 100% 100%; }
+
+    /* Pen strokes are filled shapes, uncovered by a mask that travels along them. */
+    .pen { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 0; transition: stroke-dashoffset var(--t) var(--d) cubic-bezier(.4,.1,.4,1); }
+    &.js .slide:not(.is-seen) .pen { stroke-dashoffset: 1.1; transition: none; }
+    .star { fill: var(--ink); }
+    .star--in { transition: opacity .2s var(--d); }
+    &.js .slide:not(.is-seen) .star--in { opacity: 0; transition: none; }
+    .trail { fill: none; stroke: var(--ink); }
+    .slip { fill: var(--slip); }
+    .slip__edge { fill: rgba(21,24,27,.24); }
+    .corner { fill: #1a1c1e; }
+    .glass { fill: #eef1ef; stroke: #8b9592; stroke-width: 1; }
+    .emulsion { fill: #c3cac7; }
+    .is-seen .nova { animation: plate-blink 1.1s .3s steps(1) 2; }
+
+    /* Printed words are set in type, remarks are written by hand. */
+    .slide em:not(pre *) { font-style: normal; color: inherit; }
+    .slide :is(kbd, code):not(pre *) { box-shadow: none; background: var(--slip); border: calc(var(--u) * .1) solid rgba(21,24,27,.4); }
+    .slide__lede, .slide__meta, .agenda__note, .split__tag, .split__mid, .timeline__when, .stat__note, .quote__by, .card__tag { font-family: var(--font-label); letter-spacing: 0; font-weight: 400; }
+    .slide__display { font-size: calc(var(--u) * min(11.6, 74 / var(--len, 6)) * var(--big, 1)); }
+    .slide__title { font-size: calc(var(--u) * 5.2 * var(--big, 1)); text-wrap: balance; }
+    .slide__lede { color: var(--blue); font-size: calc(var(--u) * 3.2); line-height: 1.24; }
+    .slide__kicker { font: 700 calc(var(--u) * 1.9)/1.3 var(--font-body); color: inherit; letter-spacing: 0; }
+    .slide__foot { font: 400 calc(var(--u) * 2.2)/1.3 var(--font-body); color: inherit; }
+
+    .slide--hero { display: grid; grid-template: 'k .' auto 'm l' 1fr 't t' auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 6); }
+    .slide--hero .slide__kicker { grid-area: k; margin: calc(var(--u) * 1.6) 0 0 calc(var(--u) * 1.8); }
+    .slide--hero .slide__meta { grid-area: m; align-self: start; flex-direction: column; gap: 0; margin: calc(var(--u) * .8) 0 0 calc(var(--u) * 1.8); font-size: calc(var(--u) * 2.9); line-height: 1.28; color: var(--blue); }
+    .slide--hero .slide__lede { grid-area: l; align-self: end; justify-self: end; max-width: 14em; margin-bottom: calc(var(--u) * 1); color: var(--red); font-size: calc(var(--u) * min(3.2, 33 / var(--len, 9))); }
+    .slide--hero .slide__display { grid-area: t; padding-bottom: calc(var(--ub) * .4); }
+    .slide--hero[data-end="last"] { grid-template: 'k' auto 'l' auto 'm' 1fr 't' auto / minmax(0, 1fr); }
+    .slide--hero[data-end="last"] .slide__kicker { margin: 0 0 calc(var(--u) * 1); }
+    .slide--hero[data-end="last"] .slide__lede { justify-self: start; align-self: start; max-width: 16em; margin: 0; color: var(--blue); }
+    .slide--hero[data-end="last"] .slide__meta { margin-left: 0; color: var(--red); }
+
+    .statement { font-family: var(--font-display); font-size: calc(var(--u) * min(8.4, 83 / var(--len, 9)) * var(--big, 1)); font-weight: 400; line-height: 1.16; letter-spacing: -.022em; max-width: calc(var(--u) * 81); }
+
+    .slide--agenda { display: flex; flex-direction: column; }
+    .slide--agenda .slide__head { margin: 0; }
+    .agenda { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; width: 100%; max-width: none; padding-bottom: calc(var(--u) * 2); }
+    .agenda > li { grid-template-columns: calc(var(--u) * 21) minmax(0, 1fr) auto; column-gap: calc(var(--u) * 2); align-items: center; padding: calc(var(--u) * min(1.6, 4.4 / var(--n, 3))) 0; border: 0 !important; }
+    .agenda > li::before { visibility: hidden; }
+    .agenda__title { font-family: var(--font-display); font-size: calc(var(--u) * min(4.3, 19.6 / var(--n, 3))); letter-spacing: -.012em; }
+    .agenda__note { color: var(--blue); font-size: calc(var(--u) * min(3.6, 17 / var(--n, 3))); }
+
+    .slide--divider { display: grid; grid-template: 'k' auto 'l' 1fr 't' auto / minmax(0, 1fr); }
+    .slide--divider[data-index]::after { content: none; }
+    .slide--divider .slide__kicker { grid-area: k; margin-bottom: calc(var(--u) * 1); }
+    .slide--divider .slide__lede { grid-area: l; max-width: 12.5em; }
+    .slide--divider .slide__display { grid-area: t; padding-bottom: calc(var(--ub) * .4); max-width: none; }
+
+    .slide--content { grid-template: 'k k' auto 't t' auto 'l b' 1fr / minmax(0, 27fr) minmax(0, 46fr); gap: 0 calc(var(--u) * 15); align-content: start; }
+    .slide--content .slide__head { display: contents; }
+    .slide--content .slide__kicker { grid-area: k; margin-bottom: calc(var(--u) * 1); }
+    .slide--content .slide__title { grid-area: t; margin-bottom: calc(var(--u) * 4.6); }
+    .slide--content .slide__lede { grid-area: l; align-self: end; margin-bottom: calc(var(--ub) * 1); }
+    .slide--content .slide__body { grid-area: b; }
+    .slide--content.is-stack, .slide--content:not(:has(.slide__body)) { grid-template: 'k' auto 't' auto 'l' auto 'b' 1fr / minmax(0, 1fr); }
+    .slide--content.is-stack .slide__lede { margin-bottom: calc(var(--u) * 3); }
+    .slide--content:not(:has(.slide__body)) .slide__lede { align-self: start; font-size: calc(var(--u) * 3.8); max-width: 20em; }
+    .slide__body p { font-size: calc(var(--u) * 2.8); line-height: 1.38; color: inherit; max-width: 25em; }
+    .list { font-size: calc(var(--u) * min(2.95, 13 / var(--n, 3))); line-height: 1.2; }
+    .list small { font-size: .78em; color: inherit; margin-top: .2em; }
+    .list > li, .list > li:last-child { border: 0; padding: calc(var(--u) * min(1.3, 4 / var(--n, 3))) 0; }
+    .list > li::before { display: none; }
+    .is-stack .slide__body > .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 24), 1fr)); gap: 0 calc(var(--u) * 3); }
+    .is-stack .slide__body > .list > li { padding-left: calc(var(--u) * 7); }
+
+    /* Two plates of the same place. */
+    .slide--split { --strip: 18.5; justify-content: flex-start; gap: calc(var(--u) * 3.4); }
+    .slide--split:has(> .slide__foot), .slide--split:has(.list > :nth-child(3)) { --strip: 12.4; }
+    .split { gap: calc(var(--u) * 7) !important; padding: 0 calc(var(--u) * .7); }
+    .split:has(> .split__mid) { gap: calc(var(--u) * 3.6) !important; }
+    .split__side, .split__side--win { padding: calc(var(--u) * (var(--strip) + 2.1)) 0 0; border: 0; background: none; color: inherit; gap: 0; }
+    .split__mid { align-self: start; padding-top: calc(var(--u) * (var(--strip) / 2 - 2)); color: var(--red); font-size: calc(var(--u) * 4); line-height: 1; }
+    .split__tag { font-size: calc(var(--u) * 2.9); line-height: 1.1; color: var(--blue); }
+    .split__side--win .split__tag { color: var(--red); }
+    .split__title { font-family: var(--font-body); font-size: calc(var(--u) * 3.1); font-weight: 700; }
+    .split__side :is(.list, p:not([class])) { margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 2.15); color: inherit; }
+    .split__side .list > li { padding: calc(var(--u) * .32) 0; color: inherit; }
+
+    .slide--cards { justify-content: flex-start; }
+    .cards { flex: 1; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 3); }
+    .card { padding: calc(var(--u) * 13.4) 0 0; background: none; border: 0; box-shadow: none; gap: calc(var(--u) * .9); min-height: 0; align-self: start; margin-top: calc(var(--u) * 6); }
+    .card:nth-child(2) { margin-top: calc(var(--u) * 2); }
+    .card:nth-child(3) { margin-top: 0; }
+    .cards:has(> :nth-child(4)) { gap: calc(var(--u) * 3); margin-top: 0; padding-bottom: calc(var(--u) * 3.4); }
+    .cards:has(> :nth-child(4)) .card { margin-top: 0; padding-top: calc(var(--u) * 12); }
+    .card__tag { color: var(--red); font-size: calc(var(--u) * 2.5); line-height: 1; }
+    .card__title { font-family: var(--font-display); font-size: calc(var(--u) * min(3.5, 12 / var(--n, 3))); font-weight: 700; line-height: 1.04; letter-spacing: -.012em; }
+    .card__body { margin: 0; font-size: calc(var(--u) * min(2.15, 7.6 / var(--n, 3))); line-height: 1.32; color: inherit; }
+
+    /* The stars decide where the steps go; the room for them is kept here. */
+    .slide--diagram { justify-content: flex-start; }
+    .flow { flex: 1; gap: 0; min-height: calc(var(--u) * 35); }
+    .flow__node, .flow__node:nth-child(even) { display: grid; justify-items: start; align-self: start; align-content: start; min-height: 0; border: 0; padding: 0 0 0 calc(var(--u) * 3); gap: 0; margin: 0; }
+    .flow__node::before, .flow__node + .flow__node::after { display: none; }
+    .flow__node strong { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * min(3.5, 15.4 / var(--n, 4))); font-weight: 700; letter-spacing: -.01em; line-height: 1.08; width: max-content; max-width: min(calc(var(--u) * 22), var(--room, 100vw)); }
+    .flow__node small { font-size: calc(var(--u) * min(2.05, 9.8 / var(--n, 4))); color: inherit; line-height: 1.2; width: max-content; max-width: min(calc(var(--u) * 21), var(--room, 100vw)); }
+
+    .slide--timeline { justify-content: flex-start; gap: calc(var(--u) * 5); padding-bottom: calc(var(--pad-y) + var(--u) * 8); }
+    .timeline { flex: 1; }
+    .timeline::before, .timeline__item::before { display: none; }
+    .timeline__item { padding: 0 calc(var(--u) * 2) 0 0; gap: calc(var(--u) * .4); }
+    .timeline__when { height: calc(var(--u) * 8.6); color: var(--blue); font-size: calc(var(--u) * 3.2); line-height: 1; }
+    .timeline__item.is-now .timeline__when { color: var(--red); }
+    .timeline__title { font-family: var(--font-display); font-size: calc(var(--u) * min(2.9, 12.4 / var(--n, 4))); font-weight: 700; letter-spacing: -.01em; }
+    .timeline__item > p:not([class]) { font-size: calc(var(--u) * min(2.05, 9.4 / var(--n, 4))); color: inherit; }
+
+    /* What the observer saw through the eyepiece. */
+    .slide--stats { justify-content: flex-start; }
+    .stats { flex: 1; align-items: start; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 1); }
+    .stat { border: 0; padding: calc(var(--u) * 15.4) 0 0; gap: 0; }
+    .stat:nth-child(even) { margin-top: calc(var(--u) * 3.4); }
+    .stat__value { font-family: var(--font-display); font-size: calc(var(--u) * min(9.4, 150 / (var(--n, 3) * var(--chars, 2))) * var(--big, 1)); font-weight: 400; line-height: 1; height: calc(var(--u) * 8.8 * var(--big, 1)); letter-spacing: -.03em; white-space: nowrap; }
+    .stat__value small { font-family: inherit; font-size: max(.34em, calc(var(--u) * 2.4)); letter-spacing: 0; margin-left: .14em; }
+    .stat__label { font-family: var(--font-body); letter-spacing: 0; font-size: calc(var(--u) * min(2.4, 9 / var(--n, 3))); font-weight: 700; color: inherit; line-height: 1.12; margin-top: calc(var(--u) * .7); }
+    .stat__note { color: var(--blue); font-size: calc(var(--u) * min(2.7, 10.4 / var(--n, 3))); line-height: 1.1; margin-top: calc(var(--u) * .6); }
+
+    /* The observer's log. */
+    .slide--table { justify-content: flex-start; gap: calc(var(--u) * 3.4); }
+    .table { --s-line: rgba(27,61,147,.42); --margin: calc(var(--u) * min(19.6, 60 / var(--cols, 3))); border-collapse: separate; border-spacing: 0; rotate: -.5deg; box-shadow: calc(var(--u) * .3) calc(var(--u) * .4) 0 rgba(21,24,27,.24);
+      background: linear-gradient(90deg, transparent var(--margin), rgba(171,20,27,.6) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)), var(--slip); }
+    .table th, .table td { padding: calc(var(--u) * min(1.2, 5 / var(--n, 4))) calc(var(--u) * 2) calc(var(--u) * min(.7, 3 / var(--n, 4))); border-bottom: 1.5px solid var(--s-line); color: var(--ink); vertical-align: baseline; }
+    .table thead th { font: 400 calc(var(--u) * 1.9)/1.2 var(--font-body); }
+    .table :is(thead th:first-child, tbody th) { width: var(--margin); }
+    .table tbody th { font: 700 calc(var(--u) * 2.3)/1.2 var(--font-body); }
+    .table td { font: 400 calc(var(--u) * 2.95)/1.15 var(--font-label); color: var(--blue); }
+    .table .is-hl { color: var(--red); font-weight: 400; }
+
+    .slide--code { grid-template-columns: minmax(0, 30fr) minmax(0, 52fr); align-content: center; align-items: center; }
+    .slide--code.is-stack { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4.4); }
+    .slide--code .slide__lede { margin-top: calc(var(--u) * 3); }
+    .code { rotate: .8deg; background: var(--slip); border: 0; color: var(--ink); box-shadow: calc(var(--u) * .3) calc(var(--u) * .4) 0 rgba(21,24,27,.24); --code-k: var(--ink); --code-n: var(--ink); --code-s: var(--ink); }
+    .is-stack .code { rotate: -.4deg; }
+    .code__bar { font: 400 calc(var(--u) * 2.8)/1 var(--font-label); color: var(--red); border: 0; padding: calc(var(--u) * 2.2) calc(var(--u) * 2.6) 0; }
+    .code pre { font-size: calc(var(--u) * min(1.6, 76 / var(--cols, 40))); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.6) calc(var(--u) * 2.6); line-height: 1.62; }
+    .is-stack .code pre { font-size: calc(var(--u) * min(1.95, 130 / var(--cols, 60))); }
+    .code pre mark { color: inherit; background: none; box-shadow: none; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: calc(var(--u) * .24); text-underline-offset: .28em; }
+
+    /* A print held in the album by black corners. */
+    .slide--image { grid-template-columns: minmax(0, 40fr) minmax(0, 42fr); }
+    .slide--image.is-flip { grid-template-columns: minmax(0, 42fr) minmax(0, 40fr); }
+    .slide--image .media, .slide--image.is-flip .media { align-self: center; justify-self: start; width: calc(var(--u) * 37); height: calc(var(--u) * 42); aspect-ratio: auto; margin: 0 0 0 calc(var(--ub) * 1.4); padding: calc(var(--u) * 1.4); background: #fbfbf9; color: var(--ink); --s-accent: #15181b; box-shadow: calc(var(--u) * .3) calc(var(--u) * .4) 0 rgba(21,24,27,.28); font-family: var(--font-body); }
+    .slide--image.is-flip .media { justify-self: end; margin: 0 calc(var(--ub) * 1.4) 0 0; }
+    .slide--image .slide__head { gap: calc(var(--u) * 3); }
+    .media figcaption { left: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.4); padding: calc(var(--u) * 1) calc(var(--u) * .4) calc(var(--u) * .2); background: #fbfbf9; color: var(--ink); font: 400 calc(var(--u) * 2.4)/1.1 var(--font-label); }
+    .slide--image.is-full { grid-template-columns: minmax(0, 1fr); }
+    .slide--image.is-full .media { place-self: stretch; width: auto; height: auto; margin: 0; padding: 0; box-shadow: none; }
+    .slide--image.is-full .media::after { content: none; }
+    .slide--image.is-full .slide__head { gap: calc(var(--u) * 1.4); margin: 0 0 calc(var(--u) * 1) calc(var(--u) * 1); }
+    .slide--image.is-full figcaption { inset: calc(var(--u) * 2.6) calc(var(--u) * 2.6) auto auto; padding: calc(var(--u) * .7) calc(var(--u) * 1.2) calc(var(--u) * .4); }
+
+    .slide--quote { justify-content: center; gap: calc(var(--u) * 4.2); }
+    .quote { max-width: calc(var(--u) * 80); quotes: none; }
+    .quote p { font-family: var(--font-display); font-size: calc(var(--u) * min(8.4, 72 / var(--len, 9)) * var(--big, 1)); font-weight: 400; line-height: 1.12; letter-spacing: -.024em; text-indent: 0; }
+    .quote__by { color: var(--red); font-size: calc(var(--u) * 3.4); }
+    .quote__by strong { font-weight: 400; }
+  }
+  @keyframes plate-blink { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+  @media screen and (max-aspect-ratio: 5/6) {
+    [data-theme="plate"] {
+      .slide:is(.slide--code, .slide--image) { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); }
+      .slide__display { font-size: calc(var(--u) * min(8.6, 40 / var(--len, 6)) * var(--big, 1)); }
+      .slide__title { font-size: calc(var(--u) * 4.8 * var(--big, 1)); }
+      .statement { font-size: calc(var(--u) * min(6, 54 / var(--len, 9)) * var(--big, 1)); max-width: none; }
+      .quote p { font-size: calc(var(--u) * min(6, 50 / var(--len, 9)) * var(--big, 1)); }
+      .slide__lede { font-size: calc(var(--u) * 3); }
+      .slide--hero, .slide--divider { display: flex; }
+      .slide--hero .slide__kicker { order: -2; }
+      .slide--hero .slide__meta { order: -1; margin-bottom: auto; }
+      .slide--hero .slide__lede { order: 0; align-self: flex-end; margin: calc(var(--u) * 12) 0 calc(var(--u) * 3); }
+      .slide--hero .slide__display { order: 3; }
+      .slide--hero[data-end="last"] .slide__meta { order: 1; margin-bottom: 0; }
+      .slide--hero[data-end="last"] .slide__lede { align-self: flex-start; margin: 0 0 calc(var(--u) * 2); }
+      .slide--hero[data-end="last"] .slide__display { margin-top: auto; }
+      .slide--divider .slide__kicker { order: -2; }
+      .slide--divider .slide__lede { order: -1; }
+      .slide--divider .slide__display { margin-top: auto; }
+      .slide--content .slide__body > .list { padding-left: calc(var(--u) * 7); }
+      .slide--content.is-stack .slide__body > .list { padding-left: 0; }
+      .agenda { padding-bottom: calc(var(--u) * 5); }
+      .agenda > li { grid-template-columns: calc(var(--u) * 7.6) minmax(0, 1fr) auto; column-gap: calc(var(--u) * 1); }
+      .agenda__title { font-size: calc(var(--u) * 3.1); }
+      .agenda__note { font-size: calc(var(--u) * 2.7); }
+      .slide--split, .slide--split:has(> .slide__foot), .slide--split:has(.list > :nth-child(3)) { --strip: 12.4; }
+      .split, .split:has(> .split__mid) { gap: calc(var(--u) * 4) !important; }
+      .split__mid { padding: 0; }
+      .cards, .cards:has(> :nth-child(4)) { margin: 0; padding: 0; gap: calc(var(--u) * 1.6); }
+      .card, .card:nth-child(n), .cards:has(> :nth-child(4)) .card { margin: 0; padding: calc(var(--u) * .6) 0 0 calc(var(--u) * 11); min-height: calc(var(--u) * 11); }
+      .card__title { font-size: calc(var(--u) * 3.2); }
+      .card__body { font-size: calc(var(--u) * 2.1); }
+      .flow { flex: 1; min-height: 0; justify-content: space-between; }
+      .flow__node, .flow__node:nth-child(even) { margin: 0; padding: calc(var(--u) * 1) 0 0 calc(var(--u) * 9.4); min-height: calc(var(--u) * 7.4); }
+      .flow__node strong { font-size: calc(var(--u) * 3.1); }
+      .flow__node small { font-size: calc(var(--u) * 2); }
+      .slide--timeline { padding-bottom: var(--pad-y); }
+      .timeline__when { height: auto; }
+      .timeline__title { font-size: calc(var(--u) * 2.9); }
+      .timeline__item > p:not([class]) { font-size: calc(var(--u) * 2.05); }
+      .stats { gap: calc(var(--u) * 2.4); }
+      .stat, .stat:nth-child(even) { margin: 0; padding-top: calc(var(--u) * 11.4); }
+      .stat__value { font-size: calc(var(--u) * min(6.4, 34 / var(--chars, 2)) * var(--big, 1)); height: auto; }
+      .stat__label { font-size: calc(var(--u) * 2.3); }
+      .stat__note { font-size: calc(var(--u) * 2.5); }
+      .table { background: var(--slip); }
+      .table th, .table td { padding: calc(var(--u) * 1) calc(var(--u) * 1); }
+      .table :is(thead th:first-child, tbody th) { width: auto; }
+      .table tbody th { font-size: calc(var(--u) * 2); }
+      .table td { font-size: calc(var(--u) * 2.6); }
+      .slide--image:not(.is-full) .media, .slide--image.is-flip:not(.is-full) .media { order: 2; height: 42dvh; width: auto; aspect-ratio: .86; justify-self: center; align-self: center; margin: 0 auto; }
+      .slide--content, .slide--content:not(:has(.slide__body)) { display: flex; gap: calc(var(--u) * 3); }
+      .slide--content .slide__head { display: flex; gap: calc(var(--u) * 2.2); }
+      .slide--content :is(.slide__kicker, .slide__title, .slide__lede) { margin: 0; align-self: auto; }
+      .slide--content.is-stack .slide__body > .list { grid-template-columns: minmax(0, 1fr); }
+      .code pre, .is-stack .code pre { font-size: calc(var(--u) * min(1.46, 47 / var(--cols, 40))); }
+    }
+  }
+}
+
+/* ---------- Outside the layers: these always win ---------- */
+/* A lede that carries a command gets the full measure, so the command stays on one line. */
+.slide__lede:has(code) { max-width: none; }
+/* While auto-fit measures, nothing may animate, or it would read sizes mid-change. */
+.is-measuring, .is-measuring * { transition: none !important; }
+.is-measuring [data-r] { transform: none !important; transition: none !important; animation: none !important; }
+.is-measuring .slide { height: auto !important; min-height: 0 !important; }
+.is-measuring .media > * { display: none !important; }
+
+/* Themes with a script draw into each slide: .art lies behind the words, .over in front of them. */
+.slide > .art, .slide > .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.slide > .art { z-index: -1; }
+.slide > .over { z-index: 3; }
+.is-still [data-r] { transform: none !important; transition: none !important; animation: none !important; clip-path: none !important; }
+
+/* Just before printing, slides are laid out at the size of the page, so they can be fitted and drawn for it. */
+.is-print { --ub: 16px !important; }
+.is-print:not(.is-drawn) { --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
+.is-print .deck { width: 1600px; height: 900px; }
+.is-print .slide { width: 1600px; height: 900px; }
+
+/* An image that can't be found becomes a labelled placeholder instead of a broken-image icon.
+   It is drawn on top of the theme's own picture background, in the theme's picture colour. */
+.media.is-missing > img { display: none !important; }
+.media.is-missing::before {
+  content: 'Image not found' '\A' attr(data-missing);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: calc(var(--u) * 4);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font: 500 calc(var(--u) * 1.5) / 1.5 var(--font-label);
+  color: color-mix(in srgb, currentColor 80%, transparent);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, currentColor 14%, transparent) 0 max(1px, calc(var(--u) * 0.12)), transparent 0 calc(var(--u) * 1.6));
+  box-shadow: inset 0 0 0 max(1px, calc(var(--u) * 0.1)) color-mix(in srgb, currentColor 35%, transparent);
+}
+.is-overview [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* transition: none, not a tiny duration: with a 0.01ms transition on every property,
+     size changes animate and auto-fit would measure the old sizes. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+}
+
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  :root { --ub: 16px !important; }
+  :root:not(.is-drawn) { --pad-x: 112px !important; --pad-y: 104px !important; --k-display: 1 !important; --k-title: 1 !important; }
+  html, body { height: auto; overflow: visible; }
+  .deck { display: block; height: auto; overflow: visible; }
+  .slide { width: 1600px; height: 900px; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  .ui { display: none !important; }
+  .js [data-r] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="deck" tabindex="-1">
+<section class="slide slide--hero" data-section="Introduction">
+    <p class="slide__kicker">fire-presentations</p>
+    <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
+    <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file you can present from any browser.</p>
+    <p class="slide__meta"><span>14 layouts</span><span>13 themes</span><span>No build step</span></p>
+    <aside class="notes"><p>Open by showing the source file next to this deck. The point lands faster when people see how little markdown it took.</p></aside>
+  </section>
+
+  <section class="slide slide--statement">
+    <p class="statement">A talk should be a <em>file</em> you can open anywhere, not a project you have to build.</p>
+    <aside class="notes"><p>Pause here. Ask who has lost a deck to a missing font or an expired licence.</p></aside>
+  </section>
+
+  <section class="slide slide--agenda">
+    <header class="slide__head">
+      <h2 class="slide__title">What this deck covers</h2>
+      <p class="slide__lede">Every slide that follows is one of the fourteen layouts.</p>
+    </header>
+    <ol class="agenda">
+      <li><span class="agenda__title">Writing slides in markdown</span><span class="agenda__note">6 slides</span></li>
+      <li><span class="agenda__title">What the engine does</span><span class="agenda__note">5 slides</span></li>
+      <li><span class="agenda__title">Installing it</span><span class="agenda__note">1 slide</span></li>
+    </ol>
+  </section>
+
+  <section class="slide slide--divider" data-index="1">
+    <p class="slide__kicker">Part one</p>
+    <h2 class="slide__display">Write it like a README</h2>
+    <p class="slide__lede">Plain markdown is enough. Fenced blocks give you control when you want it.</p>
+  </section>
+
+  <section class="slide slide--content">
+    <header class="slide__head">
+      <h2 class="slide__title">The skill reads structure, so you don't mark up slides</h2>
+      <p class="slide__lede">Separate slides with a line of three dashes. The rest is inferred.</p>
+    </header>
+    <div class="slide__body">
+      <ul class="list">
+        <li>A heading on its own becomes a title slide</li>
+        <li>A heading with bullets becomes a content slide</li>
+        <li>A blockquote on its own becomes a quote</li>
+        <li>Two columns split by <code>||</code> become a comparison</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide slide--code">
+    <header class="slide__head">
+      <h2 class="slide__title">When the layout matters, name it</h2>
+      <p class="slide__lede">A fenced block picks the layout and fills in its fields.</p>
+    </header>
+    <figure class="code">
+      <figcaption class="code__bar">talk.md</figcaption>
+<pre><code><span class="k">:::stats</span>
+<span class="f">heading</span>: What you get out of the box
+
+<mark><span class="k">[Stat]</span></mark>
+<span class="f">value</span>: <span class="n">14</span>
+<span class="f">label</span>: <span class="s">Layouts</span>
+
+<span class="k">[Stat]</span>
+<span class="f">value</span>: <span class="n">13</span>
+<span class="f">label</span>: <span class="s">Themes</span>
+<span class="k">:::</span></code></pre>
+    </figure>
+  </section>
+
+  <section class="slide slide--cards">
+    <header class="slide__head">
+      <h2 class="slide__title">Three ways to write the same deck</h2>
+    </header>
+    <div class="cards">
+      <article class="card">
+        <p class="card__tag">Simplest</p>
+        <h3 class="card__title">Plain markdown</h3>
+        <p class="card__body">Headings, bullets and quotes. The skill infers every layout for you.</p>
+      </article>
+      <article class="card">
+        <p class="card__tag">Most control</p>
+        <h3 class="card__title">Fenced blocks</h3>
+        <p class="card__body">Name the layout and fill in its fields, one slide at a time.</p>
+      </article>
+      <article class="card">
+        <p class="card__tag">Most common</p>
+        <h3 class="card__title">A mix of both</h3>
+        <p class="card__body">Plain markdown for most slides, fences where the layout matters.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide slide--split">
+    <header class="slide__head">
+      <h2 class="slide__title">What changes when the deck is a file</h2>
+    </header>
+    <div class="split">
+      <div class="split__side">
+        <p class="split__tag">Slide software</p>
+        <h3 class="split__title">A document you export</h3>
+        <ul class="list">
+          <li>Lives inside one app</li>
+          <li>Breaks when a font is missing</li>
+          <li>Hard to review line by line</li>
+        </ul>
+      </div>
+      <div class="split__side split__side--win">
+        <p class="split__tag">fire-presentations</p>
+        <h3 class="split__title">A page you open</h3>
+        <ul class="list">
+          <li>Runs in any browser</li>
+          <li>One file to email or host</li>
+          <li>Plain text in, so it versions like code</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--stats">
+    <header class="slide__head">
+      <h2 class="slide__title">What you get out of the box</h2>
+    </header>
+    <div class="stats">
+      <div class="stat">
+        <p class="stat__value">14</p>
+        <p class="stat__label">Layouts</p>
+        <p class="stat__note">From title slides to code and tables</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">13</p>
+        <p class="stat__label">Themes</p>
+        <p class="stat__note">Each one built around one idea</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">1</p>
+        <p class="stat__label">File</p>
+        <p class="stat__note">HTML, CSS and script together</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">0</p>
+        <p class="stat__label">Dependencies</p>
+        <p class="stat__note">Nothing to install or build</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide--divider" data-index="2">
+    <p class="slide__kicker">Part two</p>
+    <h2 class="slide__display">What the engine does</h2>
+    <p class="slide__lede">The same small script runs every deck, whatever the theme.</p>
+  </section>
+
+  <section class="slide slide--diagram">
+    <header class="slide__head">
+      <h2 class="slide__title">From markdown to stage in five steps</h2>
+    </header>
+    <div class="flow">
+      <div class="flow__node"><strong>Read</strong><small>Parse the markdown file</small></div>
+      <div class="flow__node"><strong>Plan</strong><small>Pick a layout for each slide</small></div>
+      <div class="flow__node"><strong>Style</strong><small>Apply the theme you chose</small></div>
+      <div class="flow__node"><strong>Assemble</strong><small>Write one HTML file</small></div>
+      <div class="flow__node"><strong>Present</strong><small>Open it in a browser</small></div>
+    </div>
+  </section>
+
+  <section class="slide slide--timeline">
+    <header class="slide__head">
+      <h2 class="slide__title">A thirty-minute talk, paced</h2>
+      <p class="slide__lede">Layouts map onto the beats of a talk. This is a shape that works.</p>
+    </header>
+    <ol class="timeline">
+      <li class="timeline__item">
+        <p class="timeline__when">0:00</p>
+        <h3 class="timeline__title">Open</h3>
+        <p>A title slide, then one statement.</p>
+      </li>
+      <li class="timeline__item">
+        <p class="timeline__when">0:03</p>
+        <h3 class="timeline__title">Frame the problem</h3>
+        <p>Content and comparison slides.</p>
+      </li>
+      <li class="timeline__item is-now">
+        <p class="timeline__when">0:12</p>
+        <h3 class="timeline__title">Show the work</h3>
+        <p>Code, diagrams and numbers.</p>
+      </li>
+      <li class="timeline__item">
+        <p class="timeline__when">0:24</p>
+        <h3 class="timeline__title">Land it</h3>
+        <p>A quote, then the ask.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="slide slide--table">
+    <header class="slide__head">
+      <h2 class="slide__title">Keys worth knowing</h2>
+    </header>
+    <table class="table">
+      <thead>
+        <tr><th>Key</th><th>What it does</th><th>When you'd use it</th></tr>
+      </thead>
+      <tbody>
+        <tr><th><kbd>&rarr;</kbd> <kbd>Space</kbd></th><td>Next slide</td><td>Most of the talk</td></tr>
+        <tr><th><kbd>O</kbd></th><td>Overview of every slide</td><td>Jumping back during questions</td></tr>
+        <tr><th><kbd>N</kbd></th><td>Speaker notes</td><td>Rehearsing on your own screen</td></tr>
+        <tr><th><kbd>F</kbd></th><td>Fullscreen</td><td>Right before you start</td></tr>
+        <tr><th><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>Save as PDF</td><td>Sending slides afterwards</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide slide--image">
+    <figure class="media">
+      <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same slide drawn on a projector screen, a laptop and a phone" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+        <rect x="90" y="120" width="620" height="349"/>
+        <rect x="152" y="225" width="300" height="30" fill="currentColor" stroke="none"/>
+        <rect x="152" y="270" width="210" height="30" fill="currentColor" stroke="none"/>
+        <rect x="152" y="332" width="180" height="8" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="152" y="352" width="140" height="8" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="520" y="225" width="128" height="135" stroke="none" style="fill:var(--s-accent)"/>
+        <path d="M400 469v44M330 513h140"/>
+        <rect x="120" y="570" width="340" height="191"/>
+        <path d="M84 783h412"/>
+        <rect x="154" y="628" width="164" height="17" fill="currentColor" stroke="none"/>
+        <rect x="154" y="653" width="115" height="17" fill="currentColor" stroke="none"/>
+        <rect x="154" y="687" width="98" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="154" y="698" width="76" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="356" y="628" width="70" height="75" stroke="none" style="fill:var(--s-accent)"/>
+        <rect x="560" y="545" width="150" height="262" rx="20"/>
+        <rect x="582" y="610" width="106" height="14" fill="currentColor" stroke="none"/>
+        <rect x="582" y="632" width="74" height="14" fill="currentColor" stroke="none"/>
+        <rect x="582" y="662" width="64" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="582" y="673" width="50" height="5" fill="currentColor" stroke="none" opacity=".45"/>
+        <rect x="582" y="702" width="106" height="62" stroke="none" style="fill:var(--s-accent)"/>
+      </svg>
+      <figcaption>One slide, three screens</figcaption>
+    </figure>
+    <header class="slide__head">
+      <h2 class="slide__title">It scales like a stage, not a web page</h2>
+      <p class="slide__lede">Every size is a fraction of the screen, so a slide keeps its proportions on a projector, a laptop and a phone.</p>
+    </header>
+  </section>
+
+  <section class="slide slide--quote">
+    <blockquote class="quote"><p>If it needs a build step, it isn't a slide.</p></blockquote>
+    <p class="quote__by"><strong>Design note</strong><span>fire-presentations</span></p>
+  </section>
+
+  <section class="slide slide--hero" data-section="Install">
+    <p class="slide__kicker">Install</p>
+    <h2 class="slide__display">Try it on your next talk</h2>
+    <p class="slide__lede"><code>npx skills add orchestratedbyalex/fire-presentations</code></p>
+    <p class="slide__meta"><span>Then run /fire-presentations in Claude Code</span></p>
+  </section>
+</main>
+
+<script>
+/* fire-presentations engine. Copy verbatim; no configuration needed. */
+(() => {
+  const root = document.documentElement;
+  const deck = document.querySelector('.deck');
+  const slides = [...deck.querySelectorAll(':scope > .slide')];
+  const total = slides.length;
+  if (!total) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const narrow = matchMedia('(max-aspect-ratio: 5/6)');
+  const pad = n => String(n).padStart(Math.max(2, String(total).length), '0');
+  const el = (tag, cls, html) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html != null) node.innerHTML = html;
+    return node;
+  };
+  let current = -1;
+
+  /* ---- Prepare slides: reveal order, grid columns, section names ---- */
+  const GROUPS = '.slide__head, .slide__body, .cards, .stats, .flow, .timeline, .agenda, .list, .split';
+  let section = '', part = 0;
+  const sections = slides.map((slide, n) => {
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'slide');
+    slide.setAttribute('aria-label', `Slide ${n + 1} of ${total}`);
+    slide.tabIndex = -1;
+
+    let i = 0;
+    const tag = node => {
+      if (node.matches('.notes, script, style')) return;
+      if (node.matches(GROUPS)) { [...node.children].forEach(tag); return; }
+      node.dataset.r = '';
+      node.style.setProperty('--i', Math.min(i++, 12));
+    };
+    [...slide.children].forEach(tag);
+
+    slide.querySelectorAll('.cards, .stats').forEach(grid => {
+      const count = grid.children.length;
+      grid.style.setProperty('--cols', count <= 4 ? count : count <= 6 ? 3 : 4);
+    });
+
+    if (slide.matches('.slide--divider')) part++;
+    slide.dataset.part = part;
+    if (slide.dataset.section != null) section = slide.dataset.section;
+    else if (slide.matches('.slide--divider')) {
+      const heading = slide.querySelector('.slide__display');
+      if (heading) section = heading.textContent.trim().replace(/\s+/g, ' ');
+    }
+    return section;
+  });
+
+  /* ---- Build the deck UI ---- */
+  const ui = el('div', 'ui' + (total > 24 ? ' is-long' : ''));
+  const title = el('div', 'ui__title'); title.textContent = document.title;
+  const sectionLabel = el('div', 'ui__section');
+  const count = el('div', 'ui__count');
+  const hint = el('div', 'ui__hint');
+  hint.textContent = coarse || narrow.matches ? 'Scroll to continue' : 'Press → to continue, ? for shortcuts';
+  const progress = el('div', 'ui__progress', '<i></i>');
+  const rail = el('nav', 'ui__rail'); rail.setAttribute('aria-label', 'Slides');
+  const dots = slides.map((_, n) => {
+    const dot = el('button', 'ui__dot');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Go to slide ${n + 1}`);
+    dot.addEventListener('click', () => go(n));
+    rail.append(dot);
+    return dot;
+  });
+  const notes = el('aside', 'ui__notes'); notes.setAttribute('aria-label', 'Speaker notes');
+  const help = el('div', 'ui__help',
+    '<dl>' + [
+      ['→  ↓  Space', 'Next slide'],
+      ['←  ↑', 'Previous slide'],
+      ['Home  End', 'First or last slide'],
+      ['O', 'Overview of every slide'],
+      ['N', 'Speaker notes'],
+      ['F', 'Fullscreen'],
+      ['Ctrl/⌘ P', 'Save as PDF'],
+      ['?', 'Show or hide this list'],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>');
+  help.setAttribute('role', 'dialog');
+  help.setAttribute('aria-label', 'Keyboard shortcuts');
+  ui.append(title, sectionLabel, count, hint, progress, rail, notes, help);
+  document.body.append(ui);
+  const hideHint = () => hint.classList.add('is-gone');
+  setTimeout(hideHint, 6000);
+
+  /* ---- Navigation ---- */
+  /* Some embedded viewers refuse history changes; the deck works without them. */
+  const setHash = n => { try { history.replaceState(null, '', '#' + (n + 1)); } catch {} };
+  const clamp = n => Math.max(0, Math.min(total - 1, n));
+  /* Moving one slide glides; anything further (Home, End, a dot, a deep link) cuts straight there. */
+  function go(n, instant) {
+    n = clamp(n);
+    if (root.classList.contains('is-overview')) { select(n); return; }
+    const glide = !instant && !reduced.matches && Math.abs(n - current) <= 1;
+    slides[n].scrollIntoView({ behavior: glide ? 'smooth' : 'auto', block: 'start' });
+  }
+
+  function select(n) {
+    if (n === current) return;
+    slides[current]?.classList.remove('is-current');
+    current = n;
+    const slide = slides[n];
+    slide.classList.add('is-current', 'is-seen');
+
+    count.innerHTML = `<b>${pad(n + 1)}</b> / ${pad(total)}`;
+    sectionLabel.textContent = sections[n];
+    progress.style.setProperty('--p', total > 1 ? n / (total - 1) : 1);
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === n));
+    const note = slide.querySelector(':scope > .notes');
+    notes.innerHTML = note ? note.innerHTML : '';
+
+    /* The UI borrows the colours of whichever slide is on stage. */
+    const style = getComputedStyle(slide);
+    for (const key of ['fg', 'dim', 'accent', 'bg']) ui.style.setProperty('--ui-' + key, style.getPropertyValue('--s-' + key));
+    root.dataset.slide = (slide.className.match(/slide--([\w-]+)/) || [])[1] || '';
+    root.dataset.tone = style.getPropertyValue('--s-bg').trim() === getComputedStyle(root).getPropertyValue('--bg').trim() ? 'base' : 'feature';
+
+    document.dispatchEvent(new CustomEvent('deck:slide', { detail: { n, slide } }));
+    if (root.classList.contains('is-overview')) slide.scrollIntoView({ block: 'nearest' });
+    else setHash(n);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    if (root.classList.contains('is-overview')) return;
+    for (const entry of entries) if (entry.isIntersecting) select(slides.indexOf(entry.target));
+  }, { root: deck, threshold: 0.55 });
+  slides.forEach(slide => observer.observe(slide));
+
+  /* Pictures that fail to load are marked so the CSS can draw a placeholder. */
+  deck.querySelectorAll('.media img').forEach(img => {
+    const mark = () => {
+      const media = img.closest('.media');
+      media.classList.add('is-missing');
+      media.dataset.missing = img.getAttribute('src');
+    };
+    if (img.complete && !img.naturalWidth) mark();
+    else img.addEventListener('error', mark);
+  });
+
+  /* Printing, the overview and reduced motion all need every slide in its finished state. */
+  const seeAll = () => slides.forEach(slide => slide.classList.add('is-seen'));
+  if (reduced.matches) seeAll();
+
+  /* ---- Printing ----
+     Every slide becomes a 1600 by 900 page. Just before that, the slides are laid out, fitted
+     and drawn at the size of the page, with the phone rules switched off. */
+  const phoneRules = [];
+  const findPhoneRules = rules => {
+    for (const rule of rules) {
+      if (rule.media && /max-aspect-ratio/.test(rule.media.mediaText)) phoneRules.push([rule.media, rule.media.mediaText]);
+      else if (rule.cssRules) findPhoneRules(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) { try { findPhoneRules(sheet.cssRules); } catch { /* the font sheet lives on another site */ } }
+  addEventListener('beforeprint', () => {
+    if (root.classList.contains('is-overview')) overview(false);
+    seeAll();
+    phoneRules.forEach(([media]) => { media.mediaText = 'not all'; });
+    root.classList.add('is-print');
+    fit();
+  });
+  addEventListener('afterprint', () => {
+    phoneRules.forEach(([media, text]) => { media.mediaText = text; });
+    root.classList.remove('is-print');
+    fit();
+  });
+
+  /* ---- Overview ---- */
+  function overview(on) {
+    const open = on ?? !root.classList.contains('is-overview');
+    const keep = current;
+    root.classList.toggle('is-overview', open);
+    root.classList.remove('is-notes', 'is-help');
+    if (open) {
+      seeAll();
+      slides[keep].scrollIntoView({ block: 'center' });
+    } else {
+      slides[keep].scrollIntoView({ behavior: 'auto', block: 'start' });
+      setHash(keep);
+      requestAnimationFrame(fit);
+    }
+  }
+  deck.addEventListener('click', event => {
+    if (!root.classList.contains('is-overview')) return;
+    const slide = event.target.closest('.slide');
+    if (!slide) return;
+    select(slides.indexOf(slide));
+    overview(false);
+  });
+
+  /* ---- Keyboard ---- */
+  document.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const inOverview = root.classList.contains('is-overview');
+    const cols = inOverview ? Number(getComputedStyle(deck).getPropertyValue('--cols')) || 4 : 1;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const actions = {
+      ArrowRight: () => go(current + 1),
+      ArrowLeft: () => go(current - 1),
+      ArrowDown: () => go(current + cols),
+      ArrowUp: () => go(current - cols),
+      PageDown: () => go(current + 1),
+      PageUp: () => go(current - 1),
+      ' ': () => go(current + (event.shiftKey ? -1 : 1)),
+      Home: () => go(0),
+      End: () => go(total - 1),
+      Enter: () => { if (inOverview) overview(false); else go(current + 1); },
+      Escape: () => { if (inOverview) overview(false); root.classList.remove('is-notes', 'is-help'); },
+      o: () => overview(),
+      n: () => root.classList.toggle('is-notes'),
+      f: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.())?.catch?.(() => {}),
+      '?': () => root.classList.toggle('is-help'),
+    };
+    const action = actions[key];
+    if (!action) return;
+    event.preventDefault();
+    action();
+    hideHint();
+  });
+  deck.addEventListener('scroll', hideHint, { passive: true, once: true });
+
+  /* ---- Wheel and trackpad: one gesture moves exactly one slide ----
+     Touch swipes are left to native scroll-snap. */
+  let wheelBusy = false, wheelIdle;
+  deck.addEventListener('wheel', event => {
+    if (root.classList.contains('is-overview') || event.ctrlKey) return;
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(() => { wheelBusy = false; }, 160);
+    if (wheelBusy || Math.abs(event.deltaY) < 4) return;
+    wheelBusy = true;
+    go(current + Math.sign(event.deltaY));
+    hideHint();
+  }, { passive: false });
+
+  /* ---- Auto-fit: shrink a slide's type until its content fits the stage ----
+     Each slide is measured at its natural height (see .is-measuring in the CSS) against a
+     16:9 stage, so a deck fits the same way on a tall laptop screen, a projector and a PDF page. */
+  const TEXT = 'h1, h2, h3, h4, p, li, pre, td, th, blockquote, figcaption, strong, small, b, dt, dd';
+  const tooWide = node => node.scrollWidth > node.clientWidth + 1;
+  const tableTooWide = table => { const box = table.parentElement, { paddingLeft, paddingRight } = getComputedStyle(box); return table.offsetWidth > box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 2; };
+  const overflows = (slide, limit) =>
+    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide);
+  const fontsIn = () => [...(document.fonts || [])].filter(face => face.status === 'loaded').length;
+  let fontsAtFit = 0;
+  function fit() {
+    if (root.classList.contains('is-overview')) return;
+    fontsAtFit = fontsIn();
+    const keep = deck.scrollTop;
+    const stage = root.classList.contains('is-print') ? 900 : narrow.matches ? Infinity : Math.min(innerWidth, innerHeight * 1.7778) * 0.5625;
+    const limit = Math.min(deck.clientHeight, stage) + 1;
+    const scale = slides.map(() => 1);
+    document.dispatchEvent(new Event('deck:fit'));
+    root.classList.add('is-measuring');
+    slides.forEach(slide => { slide.style.removeProperty('--fit'); slide.style.removeProperty('--big'); });
+    /* The big type gives way first: --big shrinks figures that are too wide for their column and, in
+       themes that ask for it, the headline. Only then does --fit shrink everything on the slide. */
+    const big = slides.map(() => 1), drawn = root.classList.contains('is-drawn');
+    const loud = slides.map(slide => [...slide.querySelectorAll('.stat__value')]);
+    for (let pass = 0; pass < 24; pass++) {
+      const tight = slides.map((slide, n) => scale[n] > 0.62 && overflows(slide, limit));
+      if (!tight.includes(true)) break;
+      tight.forEach((yes, n) => {
+        if (!yes) return;
+        const wide = loud[n].some(tooWide);
+        if (big[n] > (wide ? 0.42 : 0.6) && (drawn || wide)) {
+          big[n] = +(big[n] - 0.05).toFixed(2);
+          slides[n].style.setProperty('--big', big[n]);
+          return;
+        }
+        scale[n] = +(scale[n] - 0.04).toFixed(2);
+        slides[n].style.setProperty('--fit', scale[n]);
+      });
+    }
+    root.classList.remove('is-measuring');
+    deck.scrollTop = keep;
+    document.dispatchEvent(new Event('deck:fitted'));
+  }
+  /* Refit whenever the layout can have changed: the window, late fonts, late images. */
+  let fitTimer;
+  const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 80); };
+  addEventListener('resize', refit);
+  addEventListener('load', refit);
+  document.fonts?.ready.then(fit);
+  document.fonts?.addEventListener?.('loadingdone', refit);
+  /* Safari doesn't announce late fonts, so count them now and then until none can still be coming. */
+  let fontTimer;
+  function watchFonts(wait = 200) {
+    clearTimeout(fontTimer);
+    if (fontsIn() !== fontsAtFit) refit();
+    if (wait < 30000) fontTimer = setTimeout(watchFonts, wait, wait * 1.3);
+  }
+  fit();
+  watchFonts();
+
+  /* ---- Hooks ----
+     Dispatch a "deck:refresh" event on document after changing the theme or a slide's
+     content at runtime, and the frame colours and the fit are worked out again.
+     The engine itself announces "deck:slide" (detail: n and slide) when a slide comes on stage,
+     "deck:fit" just before the slides are measured and "deck:fitted" once their size is final. */
+  document.addEventListener('deck:refresh', () => { const n = current; current = -1; select(n); fit(); watchFonts(); });
+
+  /* ---- Deep links: deck.html#7 opens on slide 7 ---- */
+  const fromHash = () => clamp((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  addEventListener('hashchange', () => { if (fromHash() !== current) go(fromHash(), true); });
+  const start = fromHash();
+  if (start) slides[start].scrollIntoView({ behavior: 'auto', block: 'start' });
+  select(start);
+})();
+</script>
+<script>
+/* Drawing kit shared by the themes that draw. What it offers, and how a theme uses it, is described in drawing/README.md.
+   A theme registers FP.themes.<id> = { draw(info), enter(info), mount(), unmount(), still(n) }; only draw() is required.
+   draw() runs once per slide after its words have been laid out, so the picture is built around the real words. */
+window.FP = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const root = document.documentElement,
+    deck = document.querySelector('.deck');
+  const slides = [...deck.querySelectorAll(':scope > .slide')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-aspect-ratio: 5/6)');
+  const tall = () => narrow.matches && !root.classList.contains('is-print');
+  const themes = {};
+  let active = null,
+    token = 0;
+
+  const hash = text => {
+    let h = 2166136261;
+    for (const c of String(text)) {
+      h ^= c.codePointAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+  const rng = seed => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const svg = (tag, attrs, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const k in attrs) {
+      if (k === 'text') node.textContent = attrs[k];
+      else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
+    }
+    parent?.append(node);
+    return node;
+  };
+  const div = (cls, parent, text) => {
+    const node = document.createElement('div');
+    node.className = cls;
+    if (text != null) node.textContent = text;
+    parent?.append(node);
+    return node;
+  };
+  const f = v => Math.round(v * 100) / 100;
+  /* Smooth closed or open curve through points (Catmull-Rom). */
+  const curve = (pts, closed) => {
+    const n = pts.length,
+      at = i => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]);
+    let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+      d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
+    }
+    return d + (closed ? 'Z' : '');
+  };
+
+  /* Give a copy the line breaks of its original, so a rounding difference can never wrap the two apart. */
+  function breakAlike(node, copy) {
+    copy.querySelectorAll('br').forEach(br => br.remove());
+    const from = document.createTreeWalker(node, NodeFilter.SHOW_TEXT),
+      to = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT),
+      range = document.createRange(),
+      cuts = [];
+    let line = null;
+    while (from.nextNode() && to.nextNode())
+      for (const word of from.currentNode.data.matchAll(/[^\s-]+-*|-+/g)) {
+        range.setStart(from.currentNode, word.index);
+        range.setEnd(from.currentNode, word.index + 1);
+        const { top, height } = range.getBoundingClientRect();
+        if (line !== null && top > line + height * 0.4) cuts.push([to.currentNode, word.index]);
+        line = top;
+      }
+    cuts.reverse().forEach(([text, at]) => text.splitText(at).before(document.createElement('br')));
+  }
+
+  function info(slide) {
+    const n = slides.indexOf(slide),
+      r = slide.getBoundingClientRect();
+    const type = (slide.className.match(/slide--([\w-]+)/) || [])[1];
+    const probe = parseFloat(getComputedStyle(slide).fontSize) / parseFloat(getComputedStyle(slide).getPropertyValue('--body-size'));
+    const seed = hash(slide.textContent.trim().slice(0, 80) + n);
+    const self = {
+      slide,
+      n,
+      type,
+      total: slides.length,
+      t: slides.length > 1 ? n / (slides.length - 1) : 1,
+      part: +slide.dataset.part || 0,
+      W: r.width,
+      H: r.height,
+      u: probe,
+      ub: Math.min(r.width / 100, (r.height * 1.7778) / 100),
+      seed,
+      rnd: rng(seed),
+      tall: r.width / r.height < 5 / 6,
+      $: sel => slide.querySelector(sel),
+      $$: sel => [...slide.querySelectorAll(sel)],
+      box: node => {
+        const e = typeof node === 'string' ? slide.querySelector(node) : node;
+        if (!e) return null;
+        const b = e.getBoundingClientRect();
+        const x = b.left - r.left,
+          y = b.top - r.top;
+        return { x, y, w: b.width, h: b.height, r: x + b.width, b: y + b.height, cx: x + b.width / 2, cy: y + b.height / 2 };
+      },
+      /* Would this area cover any words? */
+      clash: (x, y, w, h, m = 0) =>
+        [...slide.querySelectorAll(WORDS)].some(
+          node =>
+            !node.closest('.art-node, .notes') &&
+            self.lines(node).some(b => b.x < x + w + m && b.x + b.w > x - m && b.y < y + h + m && b.y + b.h > y - m),
+        ),
+      layer: (cls = 'art') =>
+        svg('svg', { class: cls, viewBox: `0 0 ${f(r.width)} ${f(r.height)}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }, slide),
+      put: (cls, text) => div('art-node ' + cls, slide, text),
+      /* The lines of text inside an element, as boxes. */
+      lines: node => {
+        const range = document.createRange(),
+          text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT),
+          out = [];
+        while (text.nextNode()) {
+          range.selectNodeContents(text.currentNode);
+          for (const q of range.getClientRects()) {
+            if (q.width < 2) continue;
+            const y = q.top - r.top,
+              x = q.left - r.left,
+              row = out.find(b => Math.abs(b.y + b.h / 2 - y - q.height / 2) < Math.min(b.h, q.height) * 0.6);
+            if (row) {
+              const x1 = Math.max(row.x + row.w, x + q.width),
+                y1 = Math.max(row.y + row.h, y + q.height);
+              row.x = Math.min(row.x, x);
+              row.y = Math.min(row.y, y);
+              row.w = x1 - row.x;
+              row.h = y1 - row.y;
+            } else out.push({ x, y, w: q.width, h: q.height });
+          }
+        }
+        return out.map(b => ({ ...b, r: b.x + b.w, b: b.y + b.h, cx: b.x + b.w / 2, cy: b.y + b.h / 2 }));
+      },
+      /* A copy of a heading that sits behind it, for outlines that must not cover the letters. */
+      under: (node, cls = 'under') => {
+        const b = node.getBoundingClientRect(),
+          copy = node.cloneNode(true),
+          cs = getComputedStyle(node);
+        for (const p of ['fontSize', 'lineHeight', 'letterSpacing', 'textIndent', 'textTransform', 'textAlign', 'fontWeight'])
+          if (cs[p]) copy.style[p] = cs[p];
+        copy.removeAttribute('data-r');
+        copy.classList.add('art-node', ...cls.split(' '));
+        copy.setAttribute('aria-hidden', 'true');
+        breakAlike(node, copy);
+        Object.assign(copy.style, {
+          position: 'absolute',
+          whiteSpace: 'nowrap',
+          left: b.left - r.left + 'px',
+          top: b.top - r.top + 'px',
+          width: b.width + 'px',
+          maxWidth: 'none',
+          margin: 0,
+          zIndex: -1,
+          gridArea: 'auto',
+          alignSelf: 'auto',
+          justifySelf: 'auto',
+        });
+        slide.append(copy);
+        return copy;
+      },
+    };
+    return self;
+  }
+  const WORDS = 'h1, h2, h3, p, li, figcaption, td, th, pre';
+  const clear = slide => {
+    slide.querySelectorAll('.art, .over, .art-node').forEach(node => node.remove());
+    active?.tidy?.(slide);
+  };
+
+  let queue = [];
+  const one = i => {
+    root.classList.add('is-still');
+    clear(slides[i]);
+    try {
+      active.draw(info(slides[i]));
+    } catch (error) {
+      console.error('draw', i + 1, error);
+    }
+    root.classList.remove('is-still');
+  };
+  const nearest = to => queue.sort((a, b) => Math.abs(a - to) - Math.abs(b - to));
+  function drawAll() {
+    if (root.classList.contains('is-overview')) return;
+    const mine = ++token;
+    queue = active?.draw ? slides.map((_, i) => i) : [];
+    if (!queue.length) {
+      delete root.dataset.drawing;
+      return;
+    }
+    nearest(
+      Math.max(
+        0,
+        slides.findIndex(s => s.classList.contains('is-current')),
+      ),
+    );
+    root.dataset.drawing = 'busy';
+    queue.splice(0, 2).forEach(one);
+    if (root.classList.contains('is-print') || FP.eager) {
+      queue.splice(0).forEach(one);
+      delete root.dataset.drawing;
+      return;
+    }
+    const next = () => {
+      if (mine !== token) return;
+      if (!queue.length) {
+        delete root.dataset.drawing;
+        return;
+      }
+      if (root.classList.contains('is-overview')) {
+        setTimeout(next, 200);
+        return;
+      } // sizes cannot be read while the slides are shrunk
+      one(queue.shift());
+      setTimeout(next, 12);
+    };
+    setTimeout(next, 60);
+  }
+  /* Whoever jumps ahead gets that slide drawn first. */
+  function arrive(n) {
+    nearest(n);
+    if (queue[0] === n && active?.draw && !root.classList.contains('is-overview')) one(queue.shift());
+  }
+  /* Designs that paint one big picture behind the deck need a small copy per slide for the overview, made when it opens. */
+  new MutationObserver(() => {
+    if (!active?.still || !root.classList.contains('is-overview') || root.dataset.stills === 'busy') return;
+    const mine = active,
+      todo = slides.map((_, i) => i).filter(i => !slides[i].style.getPropertyValue('--still'));
+    root.dataset.stills = 'busy';
+    const next = () => {
+      if (active !== mine || !todo.length) {
+        delete root.dataset.stills;
+        return;
+      }
+      mine.still(todo.shift());
+      setTimeout(next);
+    };
+    next();
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('deck:fit', () => {
+    token++;
+    slides.forEach(clear);
+  });
+  document.addEventListener('deck:fitted', drawAll);
+  document.addEventListener('deck:slide', event => {
+    arrive(event.detail.n);
+    if (active?.enter) active.enter(info(event.detail.slide));
+  });
+
+  function use(id) {
+    if (active) {
+      active.unmount?.();
+      slides.forEach(clear);
+    }
+    active = themes[id] || null;
+    root.dataset.theme = id;
+    root.classList.toggle('is-drawn', !!active);
+    /* For layouts that share out their room: --n on every group is how many there are, --nth on each item is which one it is. */
+    deck.querySelectorAll('.agenda, .cards, .stats, .flow, .timeline, .list, .table tbody').forEach(group => {
+      group.style.setProperty('--n', group.children.length);
+      [...group.children].forEach((item, i) => item.style.setProperty('--nth', i + 1));
+    });
+    /* --len is the square root of the number of characters: divide by it and long and short lines fill about the same room. */
+    deck
+      .querySelectorAll('.slide__display, .slide__title, .slide__lede, .statement, .quote p')
+      .forEach(node => node.style.setProperty('--len', f(Math.sqrt(node.textContent.trim().length))));
+    /* --cols: characters in the longest line of code, columns in a table. */
+    deck.querySelectorAll('.table').forEach(node => node.style.setProperty('--cols', node.querySelector('tr')?.children.length || 3));
+    deck.querySelectorAll('.code').forEach(node =>
+      node.style.setProperty(
+        '--cols',
+        Math.max(
+          ...node
+            .querySelector('pre')
+            .textContent.split('\n')
+            .map(line => line.length),
+          20,
+        ),
+      ),
+    );
+    /* --chars is the length of the longest figure on a slide with numbers. */
+    deck
+      .querySelectorAll('.stats')
+      .forEach(node =>
+        node.style.setProperty(
+          '--chars',
+          Math.max(1, ...[...node.querySelectorAll('.stat__value')].map(value => (value.firstChild?.textContent || '').trim().length)),
+        ),
+      );
+    slides[0].dataset.end = 'first';
+    if (slides.length > 1) slides[slides.length - 1].dataset.end = 'last';
+    active?.mount?.();
+    document.dispatchEvent(new Event('deck:refresh'));
+  }
+  return { themes, use, svg, div, hash, rng, curve, f, slides, deck, root, reduced, tall, info, eager: false };
+})();
+</script>
+<script>
+/* 5044 stars from the Hipparcos catalogue. Written by build-stars.mjs from the data of d3-celestial:
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+window.STARS = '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';
+</script>
+<script>
+/* Glass Plate. Until the 1990s astronomers photographed the sky on sheets of glass and read the negatives:
+   black stars on silver grey, marked up by hand in ink. Every bright star here is where it is in the real sky.
+   The number of steps on a slide decides which constellation carries them. */
+(() => {
+  const { svg, f, slides, root, reduced } = FP;
+  const D = Math.PI / 180,
+    unit = (ra, dec) => [Math.cos(dec * D) * Math.cos(ra * D), Math.cos(dec * D) * Math.sin(ra * D), Math.sin(dec * D)];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    norm = v => {
+      const l = Math.hypot(...v) || 1;
+      return v.map(c => c / l);
+    };
+  const bytes = Uint8Array.from(atob(window.STARS), c => c.charCodeAt(0)),
+    read = new DataView(bytes.buffer),
+    N = bytes.length / 5;
+  const SKY = Array.from({ length: N }, (_, i) => ({
+    v: unit((read.getUint16(i * 5, true) / 65535) * 360, (read.getUint16(i * 5 + 2, true) / 65535) * 180 - 90),
+    m: (read.getUint8(i * 5 + 4) / 255) * 9 - 2,
+  }));
+
+  /* Star patterns by number of points, in reading order. */
+  const line = {
+    2: [
+      [116.33, 28.03],
+      [113.65, 31.89],
+    ],
+    3: [
+      [85.19, -1.94],
+      [84.05, -1.2],
+      [83, -0.3],
+    ],
+    4: [
+      [206.89, 49.31],
+      [200.98, 54.93],
+      [193.51, 55.96],
+      [183.86, 57.03],
+    ],
+    5: [
+      [28.6, 63.67],
+      [21.45, 60.24],
+      [14.18, 60.72],
+      [10.13, 56.54],
+      [2.29, 59.15],
+    ],
+    6: [
+      [146.46, 23.77],
+      [148.19, 26.01],
+      [154.17, 23.42],
+      [154.99, 19.84],
+      [151.83, 16.76],
+      [152.09, 11.97],
+    ],
+    7: [
+      [206.89, 49.31],
+      [200.98, 54.93],
+      [193.51, 55.96],
+      [183.86, 57.03],
+      [178.46, 53.69],
+      [165.46, 56.38],
+      [165.93, 61.75],
+    ],
+    8: [
+      [240.08, -22.62],
+      [247.35, -26.43],
+      [248.97, -28.22],
+      [252.54, -34.29],
+      [253.08, -38.05],
+      [253.65, -42.36],
+      [264.33, -43],
+      [263.4, -37.1],
+    ],
+  };
+  const wide = {
+    ...line,
+    3: [
+      [311.55, 33.97],
+      [305.56, 40.26],
+      [296.24, 45.13],
+    ],
+    4: [
+      [30.97, 42.33],
+      [17.43, 35.62],
+      [9.83, 30.86],
+      [2.1, 29.09],
+    ], // Andromeda's chain: four stars almost in a line, so four cards stay level
+  };
+  const steps = {
+    ...line,
+    4: [
+      [240.08, -22.62],
+      [247.35, -26.43],
+      [252.54, -34.29],
+      [263.4, -37.1],
+    ], // down the back of the Scorpion, with Antares second: a real zigzag leaves room for the words
+  };
+  const NAMED = [
+    [56.75, 24.1, 7.4],
+    [67, 16.4, 19],
+    [84, -5, 14],
+    [51, 49, 18],
+    [130.1, 19.7, 14],
+    [186, 26, 18],
+    [283, 33, 17],
+  ]; // clusters and groups for the part slides
+  const FIELD = {
+    hero: [310.36, 45.28, 50, -128, 0.82, 0.63],
+    statement: [62, 25, 44, 18, 0.8, 0.74],
+    content: [68, 34, 46, 0, 0.38, 0.5],
+    quote: [192, 27, 30, 0, 0.5, 0.5],
+    code: [84, 4, 44, 0, 0.4, 0.62],
+    table: [270, -20, 40, 0, 0.5, 0.5],
+    image: [355, 38, 44, 0, 0.5, 0.5],
+    split: [84, 0, 34, 0, 0.5, 0.5],
+    default: [84, 4, 50, 0, 0.5, 0.5],
+  };
+
+  const basis = c => {
+    const e = norm([-c[1], c[0], 0]);
+    return [e, [c[1] * e[2] - c[2] * e[1], c[2] * e[0] - c[0] * e[2], c[0] * e[1] - c[1] * e[0]]];
+  };
+  const flat = (s, c, e, n) => {
+    const k = 2 / (1 + dot(s, c));
+    return [-k * dot(s, e), -k * dot(s, n)];
+  }; // north up, east to the left
+  const place = (view, s) => {
+    const [x, y] = flat(s, view.c, view.e, view.n),
+      [a, b] = view.a;
+    return [a * x - b * y + view.b[0], b * x + a * y + view.b[1]];
+  };
+  const make = (c, a, b) => {
+    const [e, n] = basis(c);
+    return { c, e, n, a, b };
+  };
+  function field(o, [ra, dec, span, turn = 0, x = 0.5, y = 0.5]) {
+    const k = (o.tall ? o.H * 1.1 : o.W) / (span * D);
+    return make(unit(ra, dec), [k * Math.cos(turn * D), k * Math.sin(turn * D)], [o.W * x, o.H * y]);
+  }
+  /* Turn and enlarge the sky until these stars land as close as they can to these points. */
+  function aim(stars, points) {
+    const v = stars.map(s => unit(...s)),
+      c = norm(v.reduce((a, b) => a.map((q, i) => q + b[i]), [0, 0, 0])),
+      [e, n] = basis(c),
+      p = v.map(s => flat(s, c, e, n));
+    const mid = q => q.reduce((a, b) => [a[0] + b[0] / q.length, a[1] + b[1] / q.length], [0, 0]),
+      pm = mid(p),
+      tm = mid(points);
+    let re = 0,
+      im = 0,
+      d = 0;
+    p.forEach((q, i) => {
+      const x = q[0] - pm[0],
+        y = q[1] - pm[1],
+        X = points[i][0] - tm[0],
+        Y = points[i][1] - tm[1];
+      re += X * x + Y * y;
+      im += Y * x - X * y;
+      d += x * x + y * y;
+    });
+    const a = [re / d, im / d],
+      view = make(c, a, [tm[0] - a[0] * pm[0] + a[1] * pm[1], tm[1] - a[1] * pm[0] - a[0] * pm[1]]);
+    return { view, at: v.map(s => place(view, s)) };
+  }
+
+  /* ---------- The plate ---------- */
+  const INK = '#15181b',
+    sky = [];
+  let canvas,
+    ctx,
+    base,
+    Q = 1,
+    W = 0,
+    H = 0,
+    cur = null,
+    from = null,
+    to = null,
+    t0 = 0,
+    raf = 0,
+    want = 0,
+    live = false;
+  const dots = new Map();
+  const dot_ = r => {
+    const k = Math.max(1, Math.round(r * 2));
+    if (!dots.has(k)) {
+      const R = k / 2,
+        s = document.createElement('canvas'),
+        c = (s.width = s.height = Math.ceil(R * 5)) / 2,
+        g = s.getContext('2d'),
+        h = g.createRadialGradient(c, c, 0, c, c, R * 2.4);
+      h.addColorStop(0, 'rgba(21,24,27,.30)');
+      h.addColorStop(0.42, 'rgba(21,24,27,.20)');
+      h.addColorStop(1, 'rgba(21,24,27,0)');
+      g.fillStyle = h;
+      g.fillRect(0, 0, c * 2, c * 2);
+      const q = g.createRadialGradient(c, c, 0, c, c, R * 1.12);
+      q.addColorStop(0, INK);
+      q.addColorStop(0.78, INK);
+      q.addColorStop(1, 'rgba(21,24,27,0)');
+      g.fillStyle = q;
+      g.fillRect(0, 0, c * 2, c * 2);
+      dots.set(k, s);
+    }
+    return dots.get(k);
+  };
+  function glass(w, h, q) {
+    // the empty plate: fogged in the middle, clear at the edge, scratched
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * q);
+    c.height = Math.round(h * q);
+    const g = c.getContext('2d'),
+      rnd = FP.rng(1887),
+      u = Math.min(w / 100, (h * 1.7778) / 100);
+    g.scale(q, q);
+    g.fillStyle = '#e9edea';
+    g.fillRect(0, 0, w, h);
+    const m = u * 1.05,
+      pts = [];
+    const edge = (x0, y0, x1, y1) => {
+      const n = 26;
+      for (let i = 0; i < n; i++) {
+        const k = i / n;
+        pts.push([x0 + (x1 - x0) * k + (rnd() - 0.5) * u * 0.34, y0 + (y1 - y0) * k + (rnd() - 0.5) * u * 0.34]);
+      }
+    };
+    edge(m, m, w - m, m);
+    edge(w - m, m, w - m, h - m);
+    edge(w - m, h - m, m, h - m);
+    edge(m, h - m, m, m);
+    const fog = g.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.56);
+    fog.addColorStop(0, '#c6cdca');
+    fog.addColorStop(0.55, '#ccd3d0');
+    fog.addColorStop(1, '#d8deda');
+    g.fillStyle = fog;
+    g.beginPath();
+    pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p));
+    g.closePath();
+    g.fill();
+    for (let i = 0; i < 9; i++) {
+      g.strokeStyle = `rgba(246,248,247,${0.25 + rnd() * 0.4})`;
+      g.lineWidth = u * (0.03 + rnd() * 0.05);
+      const x = rnd() * w,
+        y = rnd() * h,
+        a = rnd() * 7,
+        l = u * (3 + rnd() * 16);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + u * rnd(), y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.stroke();
+    }
+    const n = 220,
+      grain = document.createElement('canvas');
+    grain.width = grain.height = n;
+    const gg = grain.getContext('2d'),
+      d = gg.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const v = rnd();
+      d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v < 0.5 ? 0 : 255;
+      d.data[i * 4 + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * 26;
+    }
+    gg.putImageData(d, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = g.createPattern(grain, 'repeat');
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  const size = (m, u, k) => {
+    const s = Math.max(0, 6.5 - m);
+    return u * (0.1 + 0.07 * s + 0.0215 * s * s) * k;
+  };
+  const covered = (keep, x, y, r) => keep.some(b => x > b.x - r && x < b.x + b.w + r && y > b.y - r && y < b.y + b.h + r);
+  /* One exposure. out = how far the exposure has got: the faintest stars come last. */
+  function expose(g, q, s, view, prev, out, w, h, u) {
+    g.setTransform(q, 0, 0, q, 0, 0);
+    g.lineCap = 'round';
+    g.strokeStyle = INK;
+    g.fillStyle = INK;
+    const zoom = Math.min(1.6, Math.max(0.8, Math.pow(Math.hypot(...view.a) / (w / (45 * D)), 0.3))) * (s.big || 1),
+      settled = out > 0,
+      keep = settled ? s.keep : [];
+    if (s.trail && settled) return trails(g, q, s, view, out, w, h, u);
+    for (const star of SKY) {
+      if (dot(star.v, view.c) < 0.2 || (settled && star.m > s.limit)) continue;
+      const [x, y] = place(view, star.v),
+        r = size(star.m, u, zoom);
+      if (x < -r || y < -r || x > w + r || y > h + r) continue;
+      if (prev) {
+        const [a, b] = place(prev, star.v),
+          l = Math.hypot(x - a, y - b);
+        if (l > 1.5 && l < w) {
+          g.globalAlpha = Math.min(1, 0.25 + (r * 5) / l);
+          g.lineWidth = r * 1.5;
+          g.beginPath();
+          g.moveTo(a, b);
+          g.lineTo(x, y);
+          g.stroke();
+          g.globalAlpha = 1;
+          continue;
+        }
+      }
+      if (keep.length && covered(keep, x, y, r * 0.7 + u * 0.35)) continue;
+      const im = dot_(r * q),
+        k = im.width / q;
+      g.drawImage(im, x - k / 2, y - k / 2, k, k);
+    }
+    if (settled)
+      for (const p of s.faint) {
+        const a = Math.min(1, Math.max(0, (out * 1.5 - p.when) * 3));
+        if (!a) continue;
+        g.globalAlpha = a * p.a;
+        g.beginPath();
+        g.arc(p.x * w, p.y * h, p.r * u, 0, 7);
+        g.fill();
+      }
+    g.globalAlpha = 1;
+  }
+  /* A camera left open while the sky turns: every star draws an arc around the pole. */
+  function trails(g, q, s, view, out, w, h, u) {
+    const [px, py] = place(view, [0, 0, 1]),
+      sweep = s.trail * out;
+    const arc = (x, y, r, a) => {
+      const R = Math.hypot(x - px, y - py),
+        th = Math.atan2(y - py, x - px);
+      g.globalAlpha = a;
+      g.lineWidth = r;
+      g.beginPath();
+      g.arc(px, py, R, th, th - sweep, true);
+      g.stroke();
+    };
+    g.lineCap = 'butt';
+    for (const star of SKY) {
+      if (star.m > 4.9 || dot(star.v, view.c) < -0.2) continue;
+      const [x, y] = place(view, star.v),
+        r = size(star.m, u, 0.8);
+      if (Math.hypot(x - w / 2, y - h / 2) > w * 1.5) continue;
+      arc(x, y, Math.max(u * 0.07, r * (w > h ? 0.8 : 0.45)), star.m < 3.6 ? 0.95 : 0.62);
+    }
+    s.faint.forEach((p, i) => {
+      if (i % 5 === 0) arc(p.x * w * 1.6 - w * 0.3, p.y * h * 1.6 - h * 0.3, p.r * u * 0.7, p.a * 0.5);
+    });
+    g.globalAlpha = 1;
+    g.globalAlpha = 0.5;
+    for (const k of [2.1, 1.7, 1.3, 1, 0.7, 0.4])
+      for (const b of s.keep) {
+        const m = u * k,
+          x = b.x - m,
+          y = b.y - m * 0.6,
+          bw = b.w + m * 2,
+          bh = b.h + m * 1.2;
+        g.drawImage(base, x * Q, y * Q, bw * Q, bh * Q, x, y, bw, bh);
+      }
+    g.globalAlpha = 1;
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function between(A, B, t) {
+    const d = Math.min(1, Math.max(-1, dot(A.c, B.c))),
+      th = Math.acos(d),
+      c = th < 1e-4 ? B.c : norm(A.c.map((q, i) => (Math.sin((1 - t) * th) * q + Math.sin(t * th) * B.c[i]) / Math.sin(th)));
+    const la = Math.log(Math.hypot(...A.a)),
+      lb = Math.log(Math.hypot(...B.a)),
+      aa = Math.atan2(A.a[1], A.a[0]);
+    let ab = Math.atan2(B.a[1], B.a[0]);
+    while (ab - aa > Math.PI) ab -= 2 * Math.PI;
+    while (ab - aa < -Math.PI) ab += 2 * Math.PI;
+    const k = Math.exp(lerp(la, lb, t) - Math.sin(t * Math.PI) * Math.min(0.7, th * 0.6)),
+      r = lerp(aa, ab, t);
+    return make(c, [k * Math.cos(r), k * Math.sin(r)], [lerp(A.b[0], B.b[0], t), lerp(A.b[1], B.b[1], t)]);
+  }
+  const SLEW = 950,
+    OPEN = 1500;
+  function wipe() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(base, 0, 0);
+  }
+  function frame(now) {
+    raf = 0;
+    if (!live || !to) return;
+    const t = (now - t0) / SLEW,
+      u = to.u;
+    wipe();
+    if (t < 1 && from) {
+      const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+        was = cur;
+      cur = between(from, to.view, k);
+      expose(ctx, Q, to, cur, was, 0, W, H, u);
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    cur = to.view;
+    const out = from ? Math.min(1, (now - t0 - SLEW) / OPEN + 0.02) : 1;
+    expose(ctx, Q, to, cur, null, 1 - Math.pow(1 - out, 2), W, H, u);
+    if (out < 1) raf = requestAnimationFrame(frame);
+  }
+  function show(n, still) {
+    want = n;
+    const next = sky[n];
+    if (!next || !live) return;
+    if (next === to && !still) return;
+    to = next;
+    from = still || reduced.matches || !cur ? null : cur;
+    t0 = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+  function fitPlate() {
+    W = innerWidth;
+    H = innerHeight;
+    Q = Math.min(devicePixelRatio || 1, 1.6);
+    canvas.width = Math.round(W * Q);
+    canvas.height = Math.round(H * Q);
+    base = glass(W, H, Q);
+    to = null;
+    cur = null;
+  }
+
+  /* ---------- Pen and ink ---------- */
+  let ids = 0;
+  const RED = 'var(--red)',
+    BLUE = 'var(--blue)',
+    GREEN = 'var(--green)',
+    PENS = [RED, BLUE, GREEN];
+  function pen(o, pts, { color = RED, w = 0.27, delay = 0, time = 0.7 } = {}) {
+    const P = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[Math.max(0, i - 1)],
+        b = pts[i],
+        c = pts[i + 1],
+        e = pts[Math.min(pts.length - 1, i + 2)],
+        n = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / (o.u * 0.5)));
+      for (let j = 0; j < n; j++) {
+        const t = j / n,
+          h = q =>
+            0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * t * t * t);
+        P.push([h(0), h(1)]);
+      }
+    }
+    P.push(pts[pts.length - 1]);
+    const n = P.length - 1,
+      p1 = o.rnd() * 7,
+      p2 = o.rnd() * 7,
+      L = [],
+      R = [];
+    P.forEach((p, i) => {
+      const a = P[Math.max(0, i - 1)],
+        b = P[Math.min(n, i + 1)],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        k = i / n,
+        h =
+          o.u *
+          w *
+          0.5 *
+          (0.8 + 0.28 * Math.sin(i * 0.21 + p1) + 0.14 * Math.sin(i * 0.57 + p2)) *
+          Math.min(1, 0.45 + k * 9) *
+          Math.min(1, 0.3 + (1 - k) * 7),
+        nx = (-(b[1] - a[1]) / l) * h,
+        ny = ((b[0] - a[0]) / l) * h;
+      L.push([p[0] + nx, p[1] + ny]);
+      R.push([p[0] - nx, p[1] - ny]);
+    });
+    const shape = { d: 'M' + [...L, ...R.reverse()].map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z', style: `fill:${color}` };
+    if (root.classList.contains('is-print')) return svg('path', shape, o.ink);
+    const id = 'pen' + ++ids,
+      mask = svg('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: f(o.W), height: f(o.H) }, o.ink);
+    svg(
+      'path',
+      {
+        d: 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join('L'),
+        class: 'pen',
+        pathLength: 1,
+        'stroke-width': f(o.u * w * 3),
+        style: `--d:${f(delay)}s;--t:${time}s`,
+      },
+      mask,
+    );
+    return svg('path', { ...shape, mask: `url(#${id})` }, o.ink);
+  }
+  function ring(o, x, y, rx, ry = rx, opt = {}) {
+    const a0 = -2.4 + o.rnd() * 1.6,
+      p = o.rnd() * 7,
+      pts = [];
+    for (let i = 0; i <= 17; i++) {
+      const a = a0 + (i / 16) * Math.PI * 2.08,
+        k = 1 + 0.028 * Math.sin(2 * a + p) + 0.02 * Math.sin(3 * a + p * 2) + (i > 13 ? (i - 13) * 0.018 : 0);
+      pts.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]);
+    }
+    pen(o, pts, opt);
+  }
+  const stroke = (o, x0, y0, x1, y1, opt = {}) => {
+    const l = Math.hypot(x1 - x0, y1 - y0),
+      b = (opt.bow ?? (o.rnd() - 0.5) * 0.07) * l,
+      nx = -(y1 - y0) / l,
+      ny = (x1 - x0) / l;
+    pen(
+      o,
+      [
+        [x0, y0],
+        [x0 + (x1 - x0) * 0.33 + nx * b, y0 + (y1 - y0) * 0.33 + ny * b],
+        [x0 + (x1 - x0) * 0.67 + nx * b, y0 + (y1 - y0) * 0.67 + ny * b],
+        [x1, y1],
+      ],
+      opt,
+    );
+    return Math.atan2(y1 - (y0 + (y1 - y0) * 0.67 + ny * b), x1 - (x0 + (x1 - x0) * 0.67 + nx * b));
+  };
+  function arrow(o, x0, y0, x1, y1, opt = {}) {
+    const a = stroke(o, x0, y0, x1, y1, opt),
+      h = o.u * (opt.head || 1.5),
+      d = (opt.delay || 0) + 0.5;
+    for (const k of [2.65, -2.7])
+      pen(
+        o,
+        [
+          [x1, y1],
+          [x1 + Math.cos(a + k) * h * 0.5, y1 + Math.sin(a + k) * h * 0.5],
+          [x1 + Math.cos(a + k) * h, y1 + Math.sin(a + k) * h],
+        ],
+        { ...opt, delay: d, time: 0.2 },
+      );
+  }
+  /* Figures written with the same pen. */
+  const FIG = {
+    0: [
+      [
+        [5, 0],
+        [1.5, 3],
+        [0.5, 8],
+        [2, 14],
+        [5, 16],
+        [8, 14],
+        [9.5, 8],
+        [8, 2.5],
+        [4.6, 0.2],
+      ],
+    ],
+    1: [
+      [
+        [1.2, 4.6],
+        [3.8, 2.6],
+        [5.6, 0],
+      ],
+      [
+        [5.6, 0],
+        [5.4, 8],
+        [5, 16],
+      ],
+    ],
+    2: [
+      [
+        [1, 4],
+        [2.5, 1],
+        [5.5, 0],
+        [8.5, 2],
+        [8.5, 5.5],
+        [5.5, 10],
+        [1, 15.6],
+      ],
+      [
+        [1, 15.6],
+        [5, 15],
+        [9.8, 15.7],
+      ],
+    ],
+    3: [
+      [
+        [1.2, 2],
+        [4, 0.2],
+        [7.5, 1.2],
+        [8.2, 4],
+        [6.5, 7],
+        [3.8, 7.6],
+      ],
+      [
+        [3.8, 7.6],
+        [7.5, 8.4],
+        [9.2, 11.5],
+        [7.5, 15],
+        [4, 16],
+        [0.8, 14.2],
+      ],
+    ],
+    4: [
+      [
+        [6, 0],
+        [3.5, 5],
+        [0.5, 10.5],
+      ],
+      [
+        [0.5, 10.5],
+        [5, 10.8],
+        [9.8, 10.3],
+      ],
+      [
+        [7, 5.5],
+        [6.8, 10],
+        [6.2, 16],
+      ],
+    ],
+    5: [
+      [
+        [8.7, 0.2],
+        [5, 0.5],
+        [2.2, 0.4],
+      ],
+      [
+        [2.2, 0.4],
+        [1.8, 3.5],
+        [1.4, 7],
+      ],
+      [
+        [1.4, 7],
+        [4.5, 5.8],
+        [8, 7.4],
+        [9, 11],
+        [7, 14.8],
+        [3.5, 16],
+        [0.6, 14.4],
+      ],
+    ],
+    6: [
+      [
+        [7.5, 0],
+        [3.5, 4],
+        [1, 10],
+        [2, 14.6],
+        [5, 16],
+        [8.2, 14],
+        [8.6, 10.6],
+        [6, 8.4],
+        [3, 9.2],
+        [1.2, 11.8],
+      ],
+    ],
+    7: [
+      [
+        [0.8, 0.6],
+        [5, 0.9],
+        [9.2, 0.2],
+      ],
+      [
+        [9.2, 0.2],
+        [6.2, 7],
+        [4, 16],
+      ],
+      [
+        [3.2, 8],
+        [8.4, 7.4],
+      ],
+    ],
+    8: [
+      [
+        [7.6, 2.2],
+        [5, 0],
+        [2, 2],
+        [3, 5.6],
+        [6.8, 8.6],
+        [8.8, 12],
+        [6.6, 15.4],
+        [3, 15.4],
+        [1.2, 12],
+        [3.4, 8.4],
+        [7, 5.4],
+        [7.8, 1.6],
+      ],
+    ],
+    9: [
+      [
+        [8.2, 3],
+        [5.4, 0.2],
+        [1.8, 2],
+        [1.4, 5.6],
+        [4.2, 7.8],
+        [7.4, 6],
+        [8.3, 2.4],
+      ],
+      [
+        [8.3, 2.4],
+        [8, 8],
+        [6, 16],
+      ],
+    ],
+  };
+  function numeral(o, n, x, y, h, opt) {
+    let d = opt.delay || 0;
+    [...String(n)].forEach((c, i) =>
+      (FIG[c] || []).forEach(s => {
+        pen(
+          o,
+          s.map(p => [x + ((p[0] + i * 12) * h) / 16, y + (p[1] * h) / 16]),
+          { ...opt, delay: d, time: 0.3 },
+        );
+        d += 0.22;
+      }),
+    );
+  }
+  const paper = (o, b, m = 1.6) => {
+    const u = o.u,
+      j = () => (o.rnd() - 0.5) * u * 0.5,
+      x = b.x - u * m,
+      y = b.y - u * m * 0.8,
+      r = b.x + b.w + u * m,
+      l = b.y + b.h + u * m * 0.8,
+      p = [
+        [x + j(), y + j()],
+        [r + j(), y + j()],
+        [r + j(), l + j()],
+        [x + j(), l + j()],
+      ];
+    const d = 'M' + p.map(q => q.map(f).join(' ')).join('L') + 'Z';
+    svg('path', { d, class: 'slip__edge', transform: `translate(${f(u * 0.22)} ${f(u * 0.3)})` }, o.art);
+    svg('path', { d, class: 'slip' }, o.art);
+  };
+  /* The nearest bright star to a point that is not hidden behind words. */
+  function near(o, view, x, y, { max = 4.2, lo = 0, hi = 1e9, clear = 1.8, taken = [], area } = {}) {
+    let best = null,
+      score = 1e9;
+    for (const s of SKY) {
+      if (s.m > max || dot(s.v, view.c) < 0.3) continue;
+      const [a, b] = place(view, s.v),
+        u = o.u;
+      if (a < u * 4 || b < u * 4 || a > o.W - u * 4 || b > o.H - u * 5 || (area && !area(a, b)) || covered(o.keep, a, b, u * clear)) continue;
+      const d = Math.hypot(a - x, b - y);
+      if (d < lo || d > hi || taken.some(t => Math.hypot(t[0] - a, t[1] - b) < u * 4)) continue;
+      const k = d + s.m * u * 1.4;
+      if (k < score) {
+        score = k;
+        best = [a, b, size(s.m, u, 1)];
+      }
+    }
+    return best;
+  }
+  /* A bright star of its own to the left of every line, each within its own row so the pointers never cross. */
+  function beside(o, view, text, gap, reach) {
+    const u = o.u,
+      taken = [];
+    return text.map(b => {
+      const y = b.y + b.h / 2,
+        s = near(o, view, b.x - u * Math.min(9, reach * 0.6), y, {
+          max: 5.9,
+          taken,
+          area: (a, c) => a < b.x - u * 4 && a > b.x - u * reach && Math.abs(c - y) < Math.min(u * 5, gap * 0.46),
+        }),
+        p = s || [b.x - u * (4.6 + 3 * o.rnd()), y + (o.rnd() - 0.5) * u, u * 0.55];
+      if (!s) o.fake.push(p);
+      taken.push(p);
+      return p;
+    });
+  }
+  const words =
+    '.slide__display, .slide__title, .slide__foot, .slide__body p, .split__mid, .split__side p, .card__tag, .statement, .quote p, .slide__lede, .slide__kicker, .slide__meta span, .quote__by, .agenda__title, .agenda__note, .slide__body .list li, .split__tag, .split__title, .split__side li, .flow__node strong, .flow__node small, .card__title, .card__body, .timeline__when, .timeline__title, .timeline__item p, .stat__value, .stat__label, .stat__note';
+  const pull = nodes =>
+    nodes.forEach(n => {
+      n.style.translate = '';
+      n.style.removeProperty('--room');
+      n.querySelector('.timeline__title')?.style.removeProperty('margin-top');
+    });
+
+  FP.themes.plate = {
+    mount() {
+      canvas = document.createElement('canvas');
+      canvas.className = 'plate';
+      document.body.prepend(canvas);
+      ctx = canvas.getContext('2d', { alpha: false });
+      live = true;
+      fitPlate();
+      addEventListener('resize', fitPlate);
+    },
+    unmount() {
+      live = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      removeEventListener('resize', fitPlate);
+      canvas.remove();
+      cur = to = null;
+      sky.length = 0;
+      slides.forEach(s => {
+        s.style.removeProperty('--still');
+        pull([...s.querySelectorAll('.flow__node, .card, .timeline__item, .agenda > li')]);
+      });
+    },
+    enter(o) {
+      show(o.n);
+    },
+    tidy(slide) {
+      pull([...slide.querySelectorAll('.flow__node, .timeline__item, .card')]);
+    },
+    still(n, size = 420) {
+      const s = sky[n];
+      if (!s) return;
+      const q = size / s.w,
+        c = document.createElement('canvas'),
+        g = c.getContext('2d'),
+        keep = [base, Q];
+      c.width = size;
+      c.height = Math.round(s.h * q);
+      if (size > 1000) {
+        base = glass(s.w, s.h, q);
+        Q = q;
+      }
+      g.drawImage(base, 0, 0, c.width, c.height);
+      expose(g, q, s, s.view, null, 1, s.w, s.h, s.u);
+      [base, Q] = keep;
+      slides[n].style.setProperty('--still', `url(${c.toDataURL('image/jpeg', 0.86)})`);
+    },
+    draw(o) {
+      const { u, W: w, H: h, rnd, type } = o,
+        nodes = o.$$('.flow__node, .card, .timeline__item');
+      pull(nodes);
+      o.art = o.layer('art');
+      o.ink = o.layer('art ink');
+      o.keep = [];
+      o.more = [];
+      o.fake = [];
+      if (o.slide.matches('.is-full')) {
+        const b = o.$$('.slide__kicker, .slide__title, .slide__lede').flatMap(n => o.lines(n));
+        if (b.length) {
+          const x = Math.min(...b.map(q => q.x)),
+            y = Math.min(...b.map(q => q.y));
+          paper(o, { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }, 2.4);
+        }
+      }
+      const learn = () => {
+        o.keep = [...o.more, ...o.$$(words).flatMap(n => o.lines(n))];
+        for (const n of o.$$('.table, .code, .media')) {
+          const b = o.box(n);
+          o.keep.push(b);
+        }
+      };
+      learn();
+      let view = field(o, FIELD[type] || FIELD.default),
+        trail = 0,
+        dense = 1,
+        big = 1,
+        limit = 7;
+
+      if (type === 'hero') {
+        const last = o.n > 0 && o.n === o.total - 1,
+          lede = o.box('.slide__lede'),
+          slip = last ? [] : o.$$('.slide__kicker, .slide__meta span').flatMap(n => o.lines(n));
+        if (slip.length) {
+          const x = Math.min(...slip.map(b => b.x)),
+            y = Math.min(...slip.map(b => b.y)),
+            lab = { x, y, w: Math.max(...slip.map(b => b.x + b.w)) - x, h: Math.max(...slip.map(b => b.y + b.h)) - y };
+          paper(o, lab, 1.8);
+          o.more.push({ x: lab.x - u * 2, y: lab.y - u * 2, w: lab.w + u * 4, h: lab.h + u * 4 });
+          learn();
+        }
+        dense = 1.7;
+        big = 1.45;
+        if (last) {
+          const k = (o.tall ? h * 1.1 : w) / (74 * D);
+          view = make(unit(40, 88.5), [k, 0], [w * (o.tall ? 0.6 : 0.76), h * (o.tall ? 0.3 : 0.4)]);
+          trail = 1.02;
+        } else {
+          const s = near(o, view, w * (o.tall ? 0.7 : 0.82), h * (o.tall ? 0.3 : 0.63), {
+            max: 3.8,
+            clear: o.tall ? 4.6 : 6,
+            area: (a, b) => !lede || (o.tall ? b < lede.y - u * 3 : b > lede.b + u * 4),
+          });
+          if (s) {
+            const R = s[2] * big + u * 3.4;
+            ring(o, s[0], s[1], R * 1.04, R, { delay: 1.2, w: 0.4, time: 1 });
+            if (lede) {
+              const lx = lede.x + (o.tall ? lede.w * 0.4 : lede.w * 0.34),
+                ly = o.tall ? lede.y - u * 0.8 : lede.b + u * 0.8,
+                a = Math.atan2(ly - s[1], lx - s[0]) + 0.22;
+              arrow(o, lx, ly, s[0] + Math.cos(a) * (R + u * 1.1), s[1] + Math.sin(a) * (R + u * 1.1), {
+                delay: 2,
+                bow: o.tall ? 0.1 : 0.14,
+                w: 0.32,
+                head: 1.9,
+              });
+            }
+          }
+        }
+      }
+      if (type === 'statement' || type === 'quote')
+        o.$$('em').forEach(em =>
+          o.lines(em).forEach(b => ring(o, b.x + b.w / 2, b.y + b.h * 0.53, b.w / 2 + u * 1.5, b.h * 0.55, { delay: 1, w: 0.36, time: 0.9 })),
+        );
+      if (type === 'agenda') {
+        const rows = o.$$('.agenda > li').map(n => o.box(n)),
+          text = o.$$('.agenda__title').map(q => o.lines(q)[0]),
+          n = rows.length,
+          x = rows[0].x + u * (o.tall ? 3 : 13),
+          set = line[n],
+          gap = n > 1 ? rows[1].cy - rows[0].cy : u * 12;
+        const a =
+          set &&
+          aim(
+            set,
+            rows.map((b, i) => [x + (i % 2 ? u * 0.6 : -u * 0.4), b.cy]),
+          );
+        const fits = a && a.at.every((p, i) => Math.abs(p[1] - rows[i].cy) < gap * 0.62 && p[0] < text[i].x - u * 4 && p[0] > u * 4); // a constellation, if its stars fall beside their rows
+        const at = fits ? a.at : beside(o, view, text, gap, o.tall ? 6 : 15);
+        if (fits) view = a.view;
+        at.forEach((p, i) => {
+          const t = text[i];
+          ring(o, p[0], p[1], u * 2.5, u * 2.4, { color: PENS[i % 3], delay: 1 + i * 0.25 });
+          stroke(o, p[0] + u * 3.1, p[1], t.x - u * 0.9, t.y + t.h * 0.56, { color: PENS[i % 3], delay: 1.35 + i * 0.25, time: 0.3, w: 0.2 });
+        });
+      }
+      if (type === 'divider') {
+        const c = NAMED[(Math.max(1, o.part) - 1) % NAMED.length],
+          above = Math.max(u * 5, ...o.$$('.slide__kicker, .slide__lede').map(q => o.box(q).b)),
+          room = o.box('.slide__display').y - above,
+          x = o.tall ? 0.5 : 0.72,
+          y = o.tall ? (above + room / 2) / h : 0.31,
+          r = o.tall ? Math.max(u * 5, Math.min(u * 9, room / 2 - u * 2)) : u * 10;
+        view = field(o, [c[0], c[1], c[2] * (o.tall ? 1 : 3.1), 12, x, y]);
+        big = 1.3;
+        ring(o, w * x, h * y, r * 1.12, r * 0.98, { color: PENS[(o.part - 1) % 3], w: 0.42, delay: 1.1, time: 1 });
+        numeral(o, o.slide.dataset.index || o.part, w * x + r * 1.42, h * y - r * (o.tall ? 1.3 : 1.02), u * (o.tall ? 8 : 10.5), {
+          color: PENS[(o.part - 1) % 3],
+          w: 0.62,
+          delay: 1.9,
+        });
+      }
+      if (type === 'content') {
+        const li = o.$$('.slide__body .list > li'),
+          first = li.map(q => o.lines(q)[0]),
+          gap = li.length > 1 ? o.box(li[1]).y - o.box(li[0]).y : u * 14,
+          row = o.slide.matches('.is-stack') && !o.tall;
+        const at = !li.length
+          ? []
+          : row
+            ? first.map(b => {
+                const p = [b.x - u * 3.6, b.y + b.h / 2, u * 0.5];
+                o.fake.push(p);
+                return p;
+              })
+            : beside(o, view, first, gap, 25);
+        at.forEach((p, i) => {
+          const b = first[i],
+            color = PENS[i % 3],
+            y = b.y + b.h / 2,
+            r = p[2] + u * 1.9,
+            a = Math.atan2(y - p[1], b.x - u - p[0]),
+            delay = 1 + i * 0.3;
+          ring(o, p[0], p[1], p[2] + u * 1.35, p[2] + u * 1.25, { color, delay });
+          if (!row)
+            stroke(o, p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, b.x - u * 0.9, b.y + b.h * 0.54, {
+              color,
+              delay: delay + 0.35,
+              time: 0.35,
+              w: 0.2,
+            });
+          if (li[i].parentNode.tagName === 'OL')
+            numeral(o, i + 1, p[0] - r - u * 1.7, p[1] - u * 2.4, u * 2.4, { color, delay: delay + 0.3, w: 0.26 });
+        });
+      }
+      if (type === 'split') {
+        view = field(o, [200, -80, 40, 0, 0.5, 0.5]);
+        dense = 0.12;
+        limit = 0;
+        comparator(o);
+      }
+      if (type === 'diagram' || type === 'cards') {
+        const n = nodes.length,
+          set = (type === 'diagram' ? steps : wide)[n],
+          r = u * (type === 'diagram' ? 2.8 : o.tall ? 4 : n > 3 ? 4.6 : 5.1),
+          zig = type === 'diagram' && !o.tall;
+        let box = nodes.map(q => o.box(q)),
+          side = box.map((_, i) => (i % 2 ? 1 : -1)); // a step hangs above its star (-1) or below it (1)
+        const above = Math.max(0, ...box.filter((_, i) => side[i] < 0).map(b => b.h)),
+          fy = zig ? o.box('.flow').y + above + r + u * 1.6 : 0;
+        const spot = box.map((b, i) =>
+            o.tall ? [b.x + u * 3.6, b.y + u * 3.4] : zig ? [b.x + u * 5.4, fy + (i % 2 ? u * 6 : 0)] : [b.x + u * 5.4, b.y + u * 5.6],
+          ),
+          a = set && !o.tall ? aim(set, spot) : null,
+          at = a ? a.at : spot;
+        if (a) {
+          view = a.view;
+          /* Words go on the side the arrows leave free, and get no wider than the gap to the next words on that side. */
+          const hang = () => {
+            if (!zig) return;
+            side = at.map((p, i) => {
+              const q = at[i + 1] || at[i - 1] || p;
+              return Math.abs(q[1] - p[1]) < u * 2 ? (i % 2 ? 1 : -1) : q[1] > p[1] ? -1 : 1;
+            });
+            nodes.forEach((q, i) => {
+              const mate = side.findIndex((v, j) => j > i && v === side[i]),
+                room = mate < 0 ? w - u * 1.6 - at[i][0] : at[mate][0] - at[i][0] - u * (mate === n - 1 ? 1.4 : 4.6);
+              q.style.setProperty('--room', f(Math.max(u * 9, room)) + 'px');
+            });
+            box = nodes.map(q => o.box(q));
+          };
+          const move = d => {
+              view.b[1] += d;
+              at.forEach(p => {
+                p[1] += d;
+              });
+            },
+            head = o.box('.slide__head').b + u * 2.2, // keep the whole figure between the headline and the edge
+            floor = h - u * 6;
+          const top = () => Math.min(...at.map((p, i) => p[1] - r - (zig && side[i] < 0 ? box[i].h + u : 0))),
+            low = () => Math.max(...at.map((p, i) => p[1] + (zig ? r + (side[i] > 0 ? box[i].h + u : 0) : box[i].b - spot[i][1])));
+          hang();
+          const ys = at.map(p => p[1]),
+            spread = Math.max(...ys) - Math.min(...ys),
+            over = low() - top() - (floor - head);
+          if (over > 0 && spread) {
+            const k = Math.max(0.5, 1 - over / spread),
+              c = [0, 1].map(q => at.reduce((sum, p) => sum + p[q] / n, 0)); // a full slide gets a smaller constellation
+            view.a = view.a.map(v => v * k);
+            view.b = view.b.map((v, q) => c[q] + (v - c[q]) * k);
+            at.forEach(p => p.forEach((v, q) => (p[q] = c[q] + (v - c[q]) * k)));
+            hang();
+          }
+          if (low() > floor) move(floor - low());
+          if (top() < head) move(head - top());
+          if (zig) move(Math.max(0, floor - low() - (top() - head)) * 0.4); // a small one hangs near the middle of the free room
+          nodes.forEach((q, i) => {
+            const b = box[i],
+              dy = zig ? (side[i] > 0 ? at[i][1] + r + u * 0.9 - b.y : at[i][1] - r - u * 1 - b.b) : at[i][1] - spot[i][1],
+              dx = at[i][0] - spot[i][0];
+            const slack = u * (n > 3 ? 1.4 : 3);
+            q.style.translate = `${f(type === 'cards' ? Math.max(-slack, Math.min(slack, dx)) : dx)}px ${f(dy)}px`;
+          });
+        } else o.fake.push(...at);
+        learn();
+        at.forEach((p, i) => {
+          ring(o, p[0], p[1], r * (type === 'cards' ? 1 + 0.22 * Math.sin(i * 2.3) : 1), r * 0.96, {
+            color: type === 'cards' ? PENS[i % 3] : RED,
+            delay: 1 + i * 0.28,
+            w: type === 'cards' ? 0.34 : 0.28,
+          });
+          if (type === 'diagram') {
+            const from = at[i - 1],
+              last = zig && i === n - 1; // the number stands clear of the arrow coming in, and the last one on the side where no arrow leaves
+            const x = p[0] + r * (last ? (side[i] < 0 ? 1.4 : 1.15) : -2.1),
+              y = p[1] + r * (last ? (side[i] < 0 ? -0.3 : -2.05) : zig && from && from[1] < p[1] ? 0.35 : -1.6);
+            numeral(o, i + 1, x, y, u * 3.4, { color: RED, delay: 1.3 + i * 0.28, w: 0.3 });
+          }
+        });
+        if (type === 'diagram')
+          at.slice(1).forEach((p, i) => {
+            const q = at[i],
+              d = Math.atan2(p[1] - q[1], p[0] - q[0]),
+              k = r + u * 0.8;
+            arrow(o, q[0] + Math.cos(d) * k, q[1] + Math.sin(d) * k, p[0] - Math.cos(d) * k, p[1] - Math.sin(d) * k, {
+              color: BLUE,
+              delay: 1.25 + i * 0.28,
+              bow: 0.05,
+            });
+          });
+        else if (!o.tall)
+          at.forEach((p, i) => {
+            const t = o.lines(nodes[i].firstElementChild)[0];
+            stroke(o, p[0] - r * 0.55, p[1] + r * 1.05, t.x + u * 1.2, t.y - u * 0.3, {
+              color: PENS[i % 3],
+              delay: 1.4 + i * 0.28,
+              w: 0.2,
+              time: 0.3,
+            });
+          });
+      }
+      if (type === 'timeline') {
+        const it = nodes.map(q => o.box(q));
+        trail = o.tall ? 0.5 : 1.15;
+        if (!o.tall) {
+          const px = w * 0.47,
+            py = -h * 1.25,
+            y0 = it[0].y + u * 5.4,
+            R = Math.hypot(it[0].x + u * 1.6 - px, y0 - py),
+            at = it.map(b => {
+              const x = b.x + u * 1.6;
+              return [x, py + Math.sqrt(R * R - (x - px) ** 2)];
+            });
+          const k = (h * 1.9) / (62 * D);
+          view = make(unit(0, 89.99), [k, 0], [px, py]);
+          nodes.forEach((q, i) => {
+            // words start under the lowest part of the trail that passes over them
+            q.style.translate = `0 ${f(at[i][1] - y0)}px`;
+            const h3 = q.querySelector('.timeline__title'),
+              b = o.lines(h3),
+              wide = Math.max(...b.map(l => l.x + l.w)),
+              low = Math.max(
+                ...[0, 0.25, 0.5, 0.75, 1].map(k => {
+                  const x = at[i][0] + (wide - at[i][0]) * k;
+                  return x > at[at.length - 1][0] ? 0 : py + Math.sqrt(R * R - (x - px) ** 2);
+                }),
+              );
+            h3.style.marginTop = f(Math.max(0, low + u * 1.5 - b[0].y)) + 'px';
+          });
+          learn();
+          o.keep = o.keep.filter(b => b.w);
+          const now = o.$$('.timeline__item').findIndex(q => q.matches('.is-now')),
+            end = at[now < 0 ? at.length - 1 : now],
+            a0 = Math.atan2(at[0][1] - py, -u * 3 - px);
+          svg(
+            'path',
+            {
+              d: `M${f(px + Math.cos(a0) * R)} ${f(py + Math.sin(a0) * R)}A${f(R)} ${f(R)} 0 0 0 ${f(end[0])} ${f(end[1])}`,
+              class: 'trail',
+              'stroke-width': f(u * 0.85),
+            },
+            o.art,
+          );
+          svg('circle', { cx: f(end[0]), cy: f(end[1]), r: f(u * 1.15), class: 'star' }, o.art);
+          at.forEach((p, i) => ring(o, p[0], p[1], u * 1.9, u * 1.8, { color: i === now ? RED : BLUE, delay: 1.2 + i * 0.25 }));
+        }
+      }
+      if (type === 'stats') {
+        view = field(o, [200, -80, 40, 0, 0.5, 0.5]);
+        dense = 0.3;
+        limit = 0;
+        eyepieces(o);
+      }
+      if (type === 'quote') dense = 0.55;
+      if (type === 'table') {
+        const art = o.art;
+        o.$$('.table .is-hl').forEach((q, i) =>
+          o
+            .lines(q)
+            .slice(0, 1)
+            .forEach(b => {
+              o.ink = o.over ||= o.layer('over');
+              ring(o, b.x + b.w / 2, b.y + b.h * 0.5, b.w / 2 + u * 1.3, b.h * 0.74, { delay: 1 + i * 0.3, w: 0.3 });
+            }),
+        );
+        o.art = art;
+      }
+      if (type === 'image' && !o.slide.matches('.is-full')) {
+        const b = o.box('.media'),
+          c = u * 3.6;
+        for (const [x, y, sx, sy] of [
+          [b.x, b.y, 1, 1],
+          [b.r, b.y, -1, 1],
+          [b.r, b.b, -1, -1],
+          [b.x, b.b, 1, -1],
+        ])
+          svg(
+            'path',
+            {
+              d: `M${f(x - sx * u * 0.5)} ${f(y - sy * u * 0.5)}h${f(sx * c)}L${f(x - sx * u * 0.5)} ${f(y - sy * u * 0.5 + sy * c)}z`,
+              class: 'corner',
+            },
+            (o.over ||= o.layer('over')),
+          );
+      }
+      if (type === 'statement' || type === 'quote') {
+        const s = near(o, view, w * 0.8, h * 0.8, { max: 3.4 });
+        if (s && type === 'statement') ring(o, s[0], s[1], s[2] + u * 1.6, s[2] + u * 1.5, { color: BLUE, delay: 1.9 });
+      }
+      if (!o.slide.matches('.is-full')) wedge(o);
+
+      const faint = [],
+        total = Math.round((o.tall ? 420 : 820) * dense),
+        dir = rnd() * Math.PI;
+      learn();
+      for (let i = 0, tries = 0; i < total && tries < total * 6; tries++) {
+        const x = 0.012 + rnd() * 0.976,
+          y = 0.022 + rnd() * 0.956,
+          band = Math.abs((x - 0.62) * Math.sin(dir) * 1.78 - (y - 0.45) * Math.cos(dir));
+        if (rnd() > 0.16 + 0.84 * Math.exp(-band * band * 16)) continue;
+        i++;
+        if (!trail && covered(o.keep, x * w, y * h, u * 0.4)) continue;
+        const m = Math.pow(rnd(), 2.6);
+        faint.push({ x, y, r: 0.045 + m * 0.135, a: 0.42 + m * 0.5, when: 1 - m * 0.9 });
+      }
+      const s = (sky[o.n] = { view, keep: o.keep, faint, trail, u, big, limit });
+      s.w = w;
+      s.h = h;
+      o.slide.style.removeProperty('--still');
+      if (root.classList.contains('is-print')) this.still(o.n, 1600);
+      o.fake.forEach(p => svg('circle', { cx: f(p[0]), cy: f(p[1]), r: f(p[2] || u * 1.05), class: 'star' }, o.art));
+      if (o.slide.classList.contains('is-current') || want === o.n) show(o.n, true);
+    },
+  };
+  /* Calibration spots: every plate has a row of them along the edge, exposed from faint to black. */
+  function wedge(o) {
+    const u = o.ub * (o.tall ? 1.7 : 1),
+      step = Math.min(u * 1.75, (o.W * 0.8) / o.total),
+      r = Math.min(u * 0.52, step * 0.32),
+      x0 = o.W - u * 5.4 - step * (o.total - 1),
+      y = o.H - u * 3.1;
+    for (let i = 0; i < o.total; i++)
+      svg(
+        'circle',
+        { cx: f(x0 + i * step), cy: f(y), r: f(r), fill: '#15181b', opacity: f(0.09 + 0.91 * Math.pow(i / Math.max(1, o.total - 1), 1.35)) },
+        o.art,
+      );
+    o.more.push({ x: x0 - u, y: y - u, w: step * o.total + u, h: u * 2 });
+    ring(o, x0 + o.n * step, y, r + u * 0.55, r + u * 0.5, { w: 0.2, delay: 0.2, time: 0.4 });
+  }
+  /* Two plates of the same place, taken weeks apart. Blink from one to the other and what is new jumps out. */
+  function comparator(o) {
+    const { u, rnd } = o,
+      won = o.$('.split__side--win'),
+      extra = Array.from({ length: 150 }, () => [rnd() - 0.5, rnd() - 0.5, 6.4 + rnd() * 1.2]);
+    o.$$('.split__side').forEach((side, i) => {
+      const view = field(o, [i && !won ? 187 : 84, i && !won ? -19 : 3, 70, 0, 0, 0]),
+        stars = SKY.filter(s => s.m < 6 && dot(s.v, view.c) > 0.9).map(s => [...place(view, s.v), s.m]);
+      const b = o.box(side),
+        w = b.w,
+        h = parseFloat(getComputedStyle(side).paddingTop) - u * 2.1,
+        y = b.y,
+        id = `blink${o.n}-${i}`,
+        g = svg('g', { transform: `translate(${f(b.x)} ${f(y)}) rotate(${i ? 0.7 : -0.5} ${f(w / 2)} ${f(h / 2)})` }, o.art);
+      svg('rect', { x: f(-u * 0.7), y: f(-u * 0.7), width: f(w + u * 1.4), height: f(h + u * 1.4), class: 'glass' }, g);
+      svg('rect', { width: f(w), height: f(h), class: 'emulsion' }, g);
+      svg('rect', { width: f(w), height: f(h) }, svg('clipPath', { id }, g));
+      const s = svg('g', { 'clip-path': `url(#${id})`, fill: '#15181b' }, g);
+      for (const [x, yy, m] of stars)
+        if (Math.abs(x) < w / 2 && Math.abs(yy) < h / 2) svg('circle', { cx: f(x + w / 2), cy: f(yy + h / 2), r: f(size(m, u, 0.82)) }, s);
+      for (const [x, yy, m] of extra) svg('circle', { cx: f(x * w + w / 2), cy: f(yy * h + h / 2), r: f(size(m, u, 0.7)), opacity: 0.7 }, s);
+      if (side === won) {
+        const nx = w * 0.74,
+          ny = h * 0.36;
+        svg('circle', { cx: f(nx), cy: f(ny), r: f(u * 0.95), class: 'nova' }, s);
+        ring(o, b.x + nx, y + ny, u * 2.6, u * 2.5, { delay: 1.5, w: 0.36 });
+        arrow(o, b.x + nx - u * 9, y + ny + u * 4.6, b.x + nx - u * 2.9, y + ny + u * 1.1, { delay: 1.9, bow: -0.12 });
+      }
+    });
+  }
+  /* A small whole number is shown as that many stars in the eyepiece. Anything that can't be counted shows a cluster. */
+  function eyepieces(o) {
+    o.$$('.stat').forEach((s, i) => {
+      const b = o.box(s),
+        u = o.u,
+        R = u * (o.tall ? 5 : 6.7),
+        cx = b.x + R + u * 0.4,
+        cy = b.y + R + u * 0.6,
+        text = s.querySelector('.stat__value').firstChild.textContent.trim(),
+        whole = text.match(/^[^\d.,/]{0,2}(\d{1,2})[^\d.,/]{0,2}$/),
+        n = whole ? +whole[1] : 0,
+        c = PENS[i % 3],
+        pts = [];
+      ring(o, cx, cy, R, R * 0.98, { color: c, delay: 0.9 + i * 0.3, w: 0.36, time: 0.9 });
+      o.more.push({ x: cx - R, y: cy - R, w: R * 2, h: R * 2 });
+      if (!whole) {
+        // a globular cluster: crowded in the middle, thinning out
+        for (let k = 0; k < 150; k++) {
+          const a = o.rnd() * 7,
+            d = R * 0.8 * Math.pow(o.rnd(), 1.9),
+            m = Math.pow(o.rnd(), 3);
+          svg(
+            'circle',
+            {
+              cx: f(cx + Math.cos(a) * d),
+              cy: f(cy + Math.sin(a) * d),
+              r: f(u * (0.1 + m * 0.42)),
+              class: 'star star--in',
+              style: `--d:${f(1.2 + i * 0.3 + (d / R) * 0.7)}s`,
+            },
+            o.art,
+          );
+        }
+      }
+      let gap = (R * 1.5) / Math.sqrt(n + 1);
+      for (let k = 0, tries = 0; k < n && tries < 4000; tries++) {
+        const a = o.rnd() * 7,
+          d = Math.sqrt(o.rnd()) * R * 0.78,
+          x = cx + Math.cos(a) * d,
+          y = cy + Math.sin(a) * d;
+        if (pts.every(p => Math.hypot(p[0] - x, p[1] - y) > gap)) {
+          pts.push([x, y]);
+          k++;
+        } else if (tries % 200 === 199) gap *= 0.85;
+      }
+      pts.forEach((p, k) =>
+        svg(
+          'circle',
+          {
+            cx: f(p[0]),
+            cy: f(p[1]),
+            r: f(u * (n === 1 ? 1.6 : 0.42 + 0.5 * o.rnd() + 1.2 / (n + 2))),
+            class: 'star star--in',
+            style: `--d:${f(1.2 + i * 0.3 + k * 0.05)}s`,
+          },
+          o.art,
+        ),
+      );
+    });
+  }
+})();
+</script>
+<script>FP.use("plate");</script>
+
+</body>
+</html>
