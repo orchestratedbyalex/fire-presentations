@@ -215,7 +215,7 @@
       .table { width: 100%; }
       .table th, .table td { padding: calc(var(--u) * 1.1) calc(var(--u) * 1); }
       .code { margin: calc(var(--u) * 2) calc(var(--u) * 1) 0; }
-      .slide--image { align-content: center; }
+      .slide--image:not(.is-full) { align-content: center; }
       .slide--image:not(.is-full) .media, .slide--image.is-flip:not(.is-full) .media { height: 40dvh; aspect-ratio: auto; order: 2; margin: calc(var(--u) * 1); }
       .slide--content, .slide--content:not(:has(.slide__body)) { display: flex; gap: calc(var(--u) * 3.4); }
       .slide--content .slide__head { display: flex; gap: calc(var(--u) * 2.2); }

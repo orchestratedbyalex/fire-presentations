@@ -267,5 +267,6 @@
   @media screen and (max-aspect-ratio: 5/6) {
     [data-theme="anamorphic"] .slide--hero .slide__lede { font-size: calc(var(--u) * 2); }
     [data-theme="anamorphic"] .slide--hero .slide__lede code { font-size: 0.56em; }
+    [data-theme="anamorphic"] .slide--image:not(.is-full) .media { margin-bottom: 0; }
   }
 }

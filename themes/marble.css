@@ -144,7 +144,7 @@
     .slide--stats { justify-content: flex-start; gap: calc(var(--u) * 3); }
     .stats { gap: calc(var(--u) * 3); }
     .stat { border: 0; padding: 0; gap: 0; }
-    .stat__value { width: 100%; font-size: calc(var(--u) * min(21, 142 / (var(--n, 3) * var(--chars, 2))) * var(--big, 1)); font-weight: 700; line-height: 1.02; letter-spacing: -.05em; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.12em; color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 100% 100%; }
+    .stat__value { width: 100%; font-size: calc(var(--u) * min(21, 118 / (var(--n, 3) * var(--chars, 2))) * var(--big, 1)); font-weight: 700; line-height: 1.02; letter-spacing: -.05em; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.12em; color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 100% 100%; }
     .stat__value small { font: 700 max(.16em, calc(var(--u) * 2.2))/1 var(--font-body); letter-spacing: 0; color: var(--ink); margin-left: .2em; }
     .stat__label { font-size: calc(var(--u) * min(2.6, 9.4 / var(--n, 3))); font-weight: 700; color: inherit; line-height: 1.08; letter-spacing: -.012em; }
     .stat__note { margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * min(2.1, 8 / var(--n, 3))); color: inherit; }
