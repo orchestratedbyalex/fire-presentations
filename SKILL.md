@@ -1,6 +1,6 @@
 ---
 name: fire-presentations
-description: Use when the user asks to create a presentation, slide deck, talk or workshop slides from a markdown file or an outline. Produces one self-contained scrolling HTML deck with 14 layouts, a visual theme the user picks from thirteen, keyboard navigation, an overview grid, speaker notes and PDF export.
+description: Use when the user asks to create a presentation, slide deck, talk or workshop slides from a markdown file or an outline. Produces one self-contained scrolling HTML deck with 14 layouts, a visual theme the user picks from sixteen, keyboard navigation, an overview grid, speaker notes and PDF export.
 ---
 
 # Fire Presentations
@@ -14,14 +14,14 @@ You write the slides. The engine (`template.html`) and the look (`themes/<id>.cs
 | File | What it is |
 |---|---|
 | `template.html` | The engine: layout CSS, deck UI and script, with markers to fill |
-| `themes/<id>.css` | Thirteen themes. Seven are one self-contained block of CSS. Six also draw, with a script next to the CSS (`<id>.js`) |
+| `themes/<id>.css` | Sixteen themes. Ten are one self-contained block of CSS. Six also draw, with a script next to the CSS (`<id>.js`) |
 | `drawing/` | What the drawing themes share: the drawing kit, four typefaces of their own, a star table |
 | `styles.md` | The theme catalog: what each one looks like and suits, and how to write a custom theme |
 | `slide-types.md` | The 14 layouts: HTML pattern, markdown syntax and content limits for each |
 | `example.md` | A sample source file that uses every layout |
 | `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck, embedding images and whatever the theme brings |
 | `scripts/check.mjs` | Opens the finished deck in a browser and reports slides that are too full, missing images and errors |
-| `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all thirteen with a picker) |
+| `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all sixteen with a picker) |
 
 ## Workflow
 
@@ -37,7 +37,7 @@ Before writing any HTML, write the plan as a short list: slide number, layout, h
 
 ### 3. Ask for a theme
 
-Read `styles.md`. Offer the thirteen themes with their one-line descriptions, plus "custom". Say which one or two you would pick for this content and why, in a sentence. Wait for the answer.
+Read `styles.md`. Offer the sixteen themes with their one-line descriptions, plus "custom". Say which one or two you would pick for this content and why, in a sentence. Wait for the answer.
 
 1. **Deep End** (`pool`): a swimming pool seen from above; the talk swims from 0.9 metres to 3.8
 2. **Marbled Paper** (`marble`): hand-marbled book paper; the letters of the title are the drops of ink
@@ -47,11 +47,14 @@ Read `styles.md`. Offer the thirteen themes with their one-line descriptions, pl
 6. **Sugar Paper** (`sugar`): coloured paper fading in the sun; the words are what stayed
 7. **Riso Print** (`riso`): overprinted blue, pink and yellow, stuck on like stickers
 8. **Brutalist Monochrome** (`brutalist`): pure black and white, huge condensed type, hard cuts
-9. **Metro Line** (`metro`): transit signage, a coloured line per section, route-map progress
-10. **Spec Sheet** (`spec`): grey hardware manual, safety orange, dot-matrix numbers
-11. **Blueprint** (`blueprint`): cyanotype drafting grid, dimension lines, title block
-12. **Terminal Retro** (`terminal`): green phosphor terminal with a status bar and typed headlines
-13. **Anamorphic** (`anamorphic`): letterboxed film frame, teal and amber grade, lens flare
+9. **Editorial Serif** (`editorial`): salmon newsprint and cobalt ink, set like a magazine
+10. **Metro Line** (`metro`): transit signage, a coloured line per section, route-map progress
+11. **Spec Sheet** (`spec`): grey hardware manual, safety orange, dot-matrix numbers
+12. **Sunset Magazine** (`sunset`): grainy dusk sky, serif italics, soft white cards
+13. **Blueprint** (`blueprint`): cyanotype drafting grid, dimension lines, title block
+14. **Terminal Retro** (`terminal`): green phosphor terminal with a status bar and typed headlines
+15. **Midnight Galaxy** (`galaxy`): deep space, slow aurora, thin type on glass
+16. **Anamorphic** (`anamorphic`): letterboxed film frame, teal and amber grade, lens flare
 
 The first six also draw: they build a picture around the words of each slide. They need Node to assemble (step 5). If the source isn't written in the Latin alphabet, read "Languages" in `styles.md` before you recommend one.
 
@@ -81,7 +84,7 @@ If the talk isn't in English, add `--lang <code>`, for example `--lang nl`. Scre
 
 Delete the temporary slides file afterwards.
 
-**If Node is not available**, assemble by hand. This works for the seven themes that are only CSS (`riso`, `brutalist`, `metro`, `spec`, `blueprint`, `terminal`, `anamorphic`). The six that draw bring scripts, and some a typeface, that only the assembler can embed; if the user chose one of those, say so and offer the closest of the seven.
+**If Node is not available**, assemble by hand. This works for the ten themes that are only CSS (`riso`, `brutalist`, `editorial`, `metro`, `spec`, `sunset`, `blueprint`, `terminal`, `galaxy`, `anamorphic`). The six that draw bring scripts, and some a typeface, that only the assembler can embed; if the user chose one of those, say so and offer the closest of the ten.
 
 Copy `template.html` to the output path with a shell copy (do not retype it), then use Edit to replace the five markers:
 

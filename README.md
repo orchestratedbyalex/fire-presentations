@@ -6,9 +6,9 @@ A Claude Code skill that turns a markdown file into a slide deck. The deck is on
 npx skills add orchestratedbyalex/fire-presentations
 ```
 
-## Thirteen themes
+## Sixteen themes
 
-Each theme is built around one idea, not just a palette. The same slides, unchanged, in all thirteen.
+Each theme is built around one idea, not just a palette. The same slides, unchanged, in all sixteen.
 
 ### Six that draw
 
@@ -29,7 +29,7 @@ These build a picture around the words of every slide. The ropes, stars and pape
 </tr>
 </table>
 
-### Seven in plain CSS
+### Ten in plain CSS
 
 <table>
 <tr>
@@ -37,20 +37,27 @@ These build a picture around the words of every slide. The ropes, stars and pape
 <td width="50%"><img src="screenshots/brutalist-1.jpg" alt="Brutalist Monochrome title slide"><br><img src="screenshots/brutalist-2.jpg" alt="Brutalist Monochrome stats slide"><br><b>Brutalist Monochrome</b><br><sub>Pure black and white, huge condensed type, hard cuts</sub></td>
 </tr>
 <tr>
+<td><img src="screenshots/editorial-1.jpg" alt="Editorial Serif title slide"><br><img src="screenshots/editorial-2.jpg" alt="Editorial Serif cards slide"><br><b>Editorial Serif</b><br><sub>Salmon newsprint and cobalt ink, set like a magazine</sub></td>
 <td><img src="screenshots/metro-1.jpg" alt="Metro Line title slide"><br><img src="screenshots/metro-2.jpg" alt="Metro Line timeline slide"><br><b>Metro Line</b><br><sub>Transit signage, a coloured line per section, route-map progress</sub></td>
+</tr>
+<tr>
 <td><img src="screenshots/spec-1.jpg" alt="Spec Sheet title slide"><br><img src="screenshots/spec-2.jpg" alt="Spec Sheet stats slide"><br><b>Spec Sheet</b><br><sub>Grey hardware manual, safety orange, dot-matrix numbers</sub></td>
+<td><img src="screenshots/sunset-1.jpg" alt="Sunset Magazine title slide"><br><img src="screenshots/sunset-2.jpg" alt="Sunset Magazine cards slide"><br><b>Sunset Magazine</b><br><sub>Grainy dusk sky, serif italics, soft white cards</sub></td>
 </tr>
 <tr>
 <td><img src="screenshots/blueprint-1.jpg" alt="Blueprint title slide"><br><img src="screenshots/blueprint-2.jpg" alt="Blueprint stats slide"><br><b>Blueprint</b><br><sub>Cyanotype drafting grid, dimension lines, title block</sub></td>
 <td><img src="screenshots/terminal-1.jpg" alt="Terminal Retro title slide"><br><img src="screenshots/terminal-2.jpg" alt="Terminal Retro comparison slide shown as a diff"><br><b>Terminal Retro</b><br><sub>Green phosphor terminal with a status bar and typed headlines</sub></td>
 </tr>
 <tr>
+<td><img src="screenshots/galaxy-1.jpg" alt="Midnight Galaxy title slide"><br><img src="screenshots/galaxy-2.jpg" alt="Midnight Galaxy comparison slide"><br><b>Midnight Galaxy</b><br><sub>Deep space, slow aurora, thin type on glass</sub></td>
 <td><img src="screenshots/anamorphic-1.jpg" alt="Anamorphic title slide"><br><img src="screenshots/anamorphic-2.jpg" alt="Anamorphic chapter card"><br><b>Anamorphic</b><br><sub>Letterboxed film frame, teal and amber grade, lens flare</sub></td>
-<td><b>Your own</b><br><sub>Describe a look and the skill writes a theme for it.<br><a href="styles.md">styles.md</a> explains how themes are put together, and <a href="drawing/README.md">drawing/README.md</a> how to make one that draws.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><b>Your own</b><br><sub>Describe a look and the skill writes a theme for it.<br><a href="styles.md">styles.md</a> explains how themes are put together, and <a href="drawing/README.md">drawing/README.md</a> how to make one that draws.</sub></td>
 </tr>
 </table>
 
-Every theme has a full sample deck in [`samples/`](samples), and [`samples/index.html`](samples/index.html) holds all thirteen in one file with a theme picker (press `T` to step through them). Download one and open it to try the navigation.
+Every theme has a full sample deck in [`samples/`](samples), and [`samples/index.html`](samples/index.html) holds all sixteen in one file with a theme picker (press `T` to step through them). Download one and open it to try the navigation.
 
 ## Fourteen layouts
 
@@ -126,7 +133,7 @@ git clone https://github.com/orchestratedbyalex/fire-presentations.git ~/.claude
 
 ## Use
 
-In Claude Code, run `/fire-presentations` followed by the path to your markdown file, or run it on its own and it will ask. It reads the file, shows you the thirteen themes, and writes the deck to `./slides/`.
+In Claude Code, run `/fire-presentations` followed by the path to your markdown file, or run it on its own and it will ask. It reads the file, shows you the sixteen themes, and writes the deck to `./slides/`.
 
 The only thing a finished deck loads from the network is its theme's fonts from Google Fonts. Offline it falls back to system fonts and still works.
 
@@ -136,7 +143,7 @@ The only thing a finished deck loads from the network is its theme's fonts from 
 |---|---|
 | `SKILL.md` | The instructions Claude follows |
 | `template.html` | The engine: layout CSS, deck frame and script |
-| `themes/` | The thirteen themes. Six have a script next to the CSS |
+| `themes/` | The sixteen themes. Six have a script next to the CSS |
 | `drawing/` | What those six share: the drawing kit, four typefaces, a star table |
 | `styles.md` | Theme catalog and the guide to writing your own |
 | `slide-types.md` | Every layout: HTML pattern, markdown syntax, limits |

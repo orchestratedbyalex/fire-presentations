@@ -912,7 +912,7 @@
     .table { font-size: calc(var(--u) * 1.45); }
     .slide--image:not(.is-full) { align-content: start; align-items: start; }
     .slide--image.is-full { align-content: end; }
-    .slide--image.is-full .media { height: auto; }
+    .slide--image.is-full .media { height: auto; align-self: stretch; }
     .media { margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; height: 34dvh; align-self: start; }
     .slide--image.is-flip:not(.is-full) .media { order: 0; margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0; }
     .slide--divider[data-index]::after { font-size: calc(var(--u) * 26); }
@@ -1080,7 +1080,7 @@
     .slide--stats { justify-content: flex-start; gap: calc(var(--u) * 3); }
     .stats { gap: calc(var(--u) * 3); }
     .stat { border: 0; padding: 0; gap: 0; }
-    .stat__value { width: 100%; font-size: calc(var(--u) * min(21, 142 / (var(--n, 3) * var(--chars, 2))) * var(--big, 1)); font-weight: 700; line-height: 1.02; letter-spacing: -.05em; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.12em; color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 100% 100%; }
+    .stat__value { width: 100%; font-size: calc(var(--u) * min(21, 118 / (var(--n, 3) * var(--chars, 2))) * var(--big, 1)); font-weight: 700; line-height: 1.02; letter-spacing: -.05em; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.12em; color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 100% 100%; }
     .stat__value small { font: 700 max(.16em, calc(var(--u) * 2.2))/1 var(--font-body); letter-spacing: 0; color: var(--ink); margin-left: .2em; }
     .stat__label { font-size: calc(var(--u) * min(2.6, 9.4 / var(--n, 3))); font-weight: 700; color: inherit; line-height: 1.08; letter-spacing: -.012em; }
     .stat__note { margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * min(2.1, 8 / var(--n, 3))); color: inherit; }
@@ -1219,7 +1219,7 @@
     <p class="slide__kicker">fire-presentations</p>
     <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
     <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file you can present from any browser.</p>
-    <p class="slide__meta"><span>14 layouts</span><span>13 themes</span><span>No build step</span></p>
+    <p class="slide__meta"><span>14 layouts</span><span>16 themes</span><span>No build step</span></p>
     <aside class="notes"><p>Open by showing the source file next to this deck. The point lands faster when people see how little markdown it took.</p></aside>
   </section>
 
@@ -1276,7 +1276,7 @@
 <span class="f">label</span>: <span class="s">Layouts</span>
 
 <span class="k">[Stat]</span>
-<span class="f">value</span>: <span class="n">13</span>
+<span class="f">value</span>: <span class="n">16</span>
 <span class="f">label</span>: <span class="s">Themes</span>
 <span class="k">:::</span></code></pre>
     </figure>
@@ -1342,7 +1342,7 @@
         <p class="stat__note">From title slides to code and tables</p>
       </div>
       <div class="stat">
-        <p class="stat__value">13</p>
+        <p class="stat__value">16</p>
         <p class="stat__label">Themes</p>
         <p class="stat__note">Each one built around one idea</p>
       </div>

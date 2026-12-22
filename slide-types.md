@@ -30,7 +30,7 @@ The opening slide, and usually the closing one.
 kicker: fire-presentations
 title: Markdown in. / A deck out.
 lede: A Claude Code skill that turns one markdown file into one HTML file.
-meta: 14 layouts | 13 themes | No build step
+meta: 14 layouts | 16 themes | No build step
 :::
 ```
 
@@ -39,7 +39,7 @@ meta: 14 layouts | 13 themes | No build step
   <p class="slide__kicker">fire-presentations</p>
   <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
   <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file.</p>
-  <p class="slide__meta"><span>14 layouts</span><span>13 themes</span><span>No build step</span></p>
+  <p class="slide__meta"><span>14 layouts</span><span>16 themes</span><span>No build step</span></p>
 </section>
 ```
 

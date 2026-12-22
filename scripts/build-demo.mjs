@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { assemble, readTheme, themeIds } from './assemble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const order = ['pool', 'marble', 'plate', 'pattern', 'hall', 'sugar', 'riso', 'brutalist', 'metro', 'spec', 'blueprint', 'terminal', 'anamorphic'];
+const order = ['pool', 'marble', 'plate', 'pattern', 'hall', 'sugar', 'riso', 'brutalist', 'editorial', 'metro', 'spec', 'sunset', 'blueprint', 'terminal', 'galaxy', 'anamorphic'];
 const ids = [...order.filter(id => themeIds().includes(id)), ...themeIds().filter(id => !order.includes(id))];
 const first = process.argv[2] || ids[0];
 const slides = readFileSync(join(root, 'scripts', 'sample-slides.html'), 'utf8');
@@ -27,7 +27,7 @@ const picker = `
   .picker__toggle { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: rgba(18, 18, 20, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .picker__toggle::before { content: 'Theme'; opacity: 0.6; }
   .picker__toggle::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; opacity: 0.7; }
-  .picker__menu { display: none; position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; min-width: 210px; padding: 6px; border-radius: 14px; background: rgba(18, 18, 20, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 40px rgba(0, 0, 0, 0.35); }
+  .picker__menu { display: none; position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; min-width: 210px; max-height: calc(100vh - 66px); overflow-y: auto; padding: 6px; border-radius: 14px; background: rgba(18, 18, 20, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 40px rgba(0, 0, 0, 0.35); }
   .picker.is-open .picker__menu { display: grid; }
   .picker__menu button { padding: 10px 12px; border-radius: 9px; background: none; text-align: left; white-space: nowrap; }
   .picker__menu button:hover, .picker__menu button:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }

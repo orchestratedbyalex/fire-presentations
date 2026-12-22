@@ -34,7 +34,7 @@ const themes = args.length ? args : themeIds();
 // README shots are smaller so the repo stays light; review shots are full size.
 const [width, height] = (size || (all || picked ? '1440x900' : '1280x800')).split('x').map(Number);
 // The second README shot shows the slide each theme is proudest of.
-const signature = { anamorphic: 4, blueprint: 9, brutalist: 9, hall: 9, marble: 7, metro: 12, pattern: 9, plate: 11, pool: 11, riso: 7, spec: 9, sugar: 7, terminal: 8 };
+const signature = { anamorphic: 4, blueprint: 9, brutalist: 9, editorial: 7, galaxy: 8, hall: 9, marble: 7, metro: 12, pattern: 9, plate: 11, pool: 11, riso: 7, spec: 9, sugar: 7, sunset: 7, terminal: 8 };
 
 // Offline fonts: answer Google Fonts requests from local @fontsource packages.
 function localFontCss(url) {
