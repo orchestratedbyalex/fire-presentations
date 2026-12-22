@@ -1,37 +1,23 @@
 #!/usr/bin/env node
 // Builds samples/index.html: the sample deck with every theme included and a small
-// theme picker, so all ten can be compared in one file. Press T or use the picker.
+// theme picker, so they can all be compared in one file. Press T or use the picker.
 //   node scripts/build-demo.mjs [starting-theme-id]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assemble, themeIds } from './assemble.mjs';
+import { assemble, readTheme, themeIds } from './assemble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const order = ['sunset', 'riso', 'editorial', 'brutalist', 'metro', 'spec', 'blueprint', 'terminal', 'galaxy', 'anamorphic'];
+const order = ['pool', 'marble', 'plate', 'pattern', 'hall', 'sugar', 'riso', 'brutalist', 'editorial', 'metro', 'spec', 'sunset', 'blueprint', 'terminal', 'galaxy', 'anamorphic'];
 const ids = [...order.filter(id => themeIds().includes(id)), ...themeIds().filter(id => !order.includes(id))];
 const first = process.argv[2] || ids[0];
+const slides = readFileSync(join(root, 'scripts', 'sample-slides.html'), 'utf8');
 
 const themes = ids.map(id => {
-  const css = readFileSync(join(root, 'themes', `${id}.css`), 'utf8').trim();
-  return {
-    id,
-    name: css.match(/^\s*name:\s*(.+)$/m)[1].trim(),
-    font: css.match(/<link href="([^"]+)"/)[1],
-    css,
-  };
+  const { name, link } = readTheme(id);
+  return { id, name, font: link.match(/href="([^"]+)"/)[1] };
 });
-
-let html = assemble({
-  theme: first,
-  title: 'fire-presentations',
-  slides: readFileSync(join(root, 'scripts', 'sample-slides.html'), 'utf8'),
-});
-
-// Every other theme goes in after the first one. Each is scoped to its own data-theme value.
-const firstCss = themes.find(theme => theme.id === first).css;
-const others = themes.filter(theme => theme.id !== first).map(theme => theme.css).join('\n\n');
-html = html.replace(firstCss, () => `${firstCss}\n\n${others}`);
+let html = assemble({ theme: [first, ...ids.filter(id => id !== first)], title: 'fire-presentations', slides });
 
 const picker = `
 <style>
@@ -41,7 +27,7 @@ const picker = `
   .picker__toggle { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: rgba(18, 18, 20, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .picker__toggle::before { content: 'Theme'; opacity: 0.6; }
   .picker__toggle::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; opacity: 0.7; }
-  .picker__menu { display: none; position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; min-width: 210px; padding: 6px; border-radius: 14px; background: rgba(18, 18, 20, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 40px rgba(0, 0, 0, 0.35); }
+  .picker__menu { display: none; position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; min-width: 210px; max-height: calc(100vh - 66px); overflow-y: auto; padding: 6px; border-radius: 14px; background: rgba(18, 18, 20, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 40px rgba(0, 0, 0, 0.35); }
   .picker.is-open .picker__menu { display: grid; }
   .picker__menu button { padding: 10px 12px; border-radius: 9px; background: none; text-align: left; white-space: nowrap; }
   .picker__menu button:hover, .picker__menu button:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
@@ -57,7 +43,7 @@ const picker = `
 </div>
 <script>
 (() => {
-  const themes = ${JSON.stringify(themes.map(({ id, name, font }) => ({ id, name, font })))};
+  const themes = ${JSON.stringify(themes)};
   const root = document.documentElement;
   const picker = document.querySelector('.picker');
   const toggle = picker.querySelector('.picker__toggle');
@@ -73,10 +59,9 @@ const picker = `
       link.href = theme.font;
       document.head.append(link);
     }
-    root.dataset.theme = theme.id;
+    FP.use(theme.id);
     toggle.textContent = theme.name;
     menu.querySelectorAll('button').forEach(button => button.setAttribute('aria-current', button.dataset.id === theme.id));
-    refresh();
     document.fonts?.ready.then(refresh);
   }
 
@@ -94,7 +79,7 @@ const picker = `
   document.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Escape') open(false);
-    if (event.key.toLowerCase() === 't') {
+    if (event.key.toLowerCase() === 't' && !root.classList.contains('is-overview')) {
       const now = themes.findIndex(item => item.id === root.dataset.theme);
       apply(themes[(now + (event.shiftKey ? themes.length - 1 : 1)) % themes.length].id);
     }

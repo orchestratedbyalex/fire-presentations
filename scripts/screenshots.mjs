@@ -34,7 +34,7 @@ const themes = args.length ? args : themeIds();
 // README shots are smaller so the repo stays light; review shots are full size.
 const [width, height] = (size || (all || picked ? '1440x900' : '1280x800')).split('x').map(Number);
 // The second README shot shows the slide each theme is proudest of.
-const signature = { anamorphic: 4, blueprint: 9, brutalist: 9, editorial: 7, galaxy: 8, metro: 12, riso: 7, spec: 9, sunset: 7, terminal: 8 };
+const signature = { anamorphic: 4, blueprint: 9, brutalist: 9, editorial: 7, galaxy: 8, hall: 9, marble: 7, metro: 12, pattern: 9, plate: 11, pool: 11, riso: 7, spec: 9, sugar: 7, sunset: 7, terminal: 8 };
 
 // Offline fonts: answer Google Fonts requests from local @fontsource packages.
 function localFontCss(url) {
@@ -61,7 +61,8 @@ function localFontCss(url) {
   return css.join('\n');
 }
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+// Some themes paint with WebGL; without a graphics chip Chrome needs to be told that software will do.
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }) });
 const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: motion ? 'no-preference' : 'reduce' });
 if (fontDir) {
   await context.route('https://fonts.googleapis.com/**', route =>
@@ -79,6 +80,7 @@ for (const theme of themes) {
   await page.goto(pathToFileURL(join(root, 'samples', `${theme}.html`)).href);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
+  await page.waitForFunction(() => !document.documentElement.dataset.drawing, null, { timeout: 90000 });
   const total = await page.locator('.slide').count();
   const readme = !all && !picked;
   const wanted = all ? Array.from({ length: total }, (_, i) => i + 1)

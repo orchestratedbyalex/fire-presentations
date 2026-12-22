@@ -30,7 +30,7 @@ The opening slide, and usually the closing one.
 kicker: fire-presentations
 title: Markdown in. / A deck out.
 lede: A Claude Code skill that turns one markdown file into one HTML file.
-meta: 14 layouts | 10 themes | No build step
+meta: 14 layouts | 16 themes | No build step
 :::
 ```
 
@@ -39,7 +39,7 @@ meta: 14 layouts | 10 themes | No build step
   <p class="slide__kicker">fire-presentations</p>
   <h1 class="slide__display">Markdown in.<br>A deck out.</h1>
   <p class="slide__lede">A Claude Code skill that turns one markdown file into one HTML file.</p>
-  <p class="slide__meta"><span>14 layouts</span><span>10 themes</span><span>No build step</span></p>
+  <p class="slide__meta"><span>14 layouts</span><span>16 themes</span><span>No build step</span></p>
 </section>
 ```
 
@@ -451,7 +451,7 @@ value: 14
 
 ## 13. image
 
-A picture with a headline. The picture bleeds off the edge of the slide.
+A picture with a headline. Some themes let the picture bleed off the edge of the slide, others frame it.
 
 **Limits:** headline up to 8 words. Lede up to 30.
 
@@ -480,7 +480,7 @@ layout: left
 ```
 
 - `layout: right` adds `is-flip` to the section (picture on the right).
-- `layout: full` adds `is-full`: the picture fills the slide and the text sits over a scrim at the bottom.
+- `layout: full` adds `is-full`: the picture fills the slide, the text sits on it at the bottom, and the caption moves to the top.
 - `.media` takes an `<img>`, a `<video>` or an inline `<svg>`. Inline SVG that draws with `stroke="currentColor"` and fills accents with `style="fill:var(--s-accent)"` picks up the theme.
 - The caption is optional. Always write `alt` text.
 - Write the path exactly as the source has it. The assembler embeds the picture in the deck. If the file can't be found, the slide shows a labelled placeholder and the assembler prints a warning: tell the user, and never substitute a stock photo or a picture of your own.
@@ -506,7 +506,7 @@ role: fire-presentations
 </section>
 ```
 
-Do not type quotation marks; the theme adds them. Only attribute a quote to a real person when the source does.
+Do not type quotation marks; each theme has its own way of showing that somebody is being quoted. Only attribute a quote to a real person when the source does.
 
 ---
 

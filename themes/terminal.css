@@ -210,6 +210,7 @@
 
   [data-theme="terminal"] .media { background: rgba(125, 251, 155, 0.05); border-right: var(--rule) solid var(--s-dim); }
   [data-theme="terminal"] .media figcaption { bottom: calc(var(--bar) + var(--u) * 1.4); background: var(--s-fg); color: var(--s-bg); }
+  [data-theme="terminal"] .slide--image.is-full figcaption { bottom: auto; }
 
   /* tmux status bar. */
   [data-theme="terminal"] .ui { display: flex; align-items: flex-end; color: var(--bg); }

@@ -1,6 +1,6 @@
 ---
 name: fire-presentations
-description: Use when the user asks to create a presentation, slide deck, talk or workshop slides from a markdown file or an outline. Produces one self-contained scrolling HTML deck with 14 layouts, a visual theme the user picks from ten, keyboard navigation, an overview grid, speaker notes and PDF export.
+description: Use when the user asks to create a presentation, slide deck, talk or workshop slides from a markdown file or an outline. Produces one self-contained scrolling HTML deck with 14 layouts, a visual theme the user picks from sixteen, keyboard navigation, an overview grid, speaker notes and PDF export.
 ---
 
 # Fire Presentations
@@ -13,14 +13,15 @@ You write the slides. The engine (`template.html`) and the look (`themes/<id>.cs
 
 | File | What it is |
 |---|---|
-| `template.html` | The engine: layout CSS, deck UI and script, with five markers to fill |
-| `themes/<id>.css` | Ten themes. Each is one self-contained block of CSS with its font link in the header |
+| `template.html` | The engine: layout CSS, deck UI and script, with markers to fill |
+| `themes/<id>.css` | Sixteen themes. Ten are one self-contained block of CSS. Six also draw, with a script next to the CSS (`<id>.js`) |
+| `drawing/` | What the drawing themes share: the drawing kit, four typefaces of their own, a star table |
 | `styles.md` | The theme catalog: what each one looks like and suits, and how to write a custom theme |
 | `slide-types.md` | The 14 layouts: HTML pattern, markdown syntax and content limits for each |
 | `example.md` | A sample source file that uses every layout |
-| `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck, embedding any images |
+| `scripts/assemble.mjs` | Joins template, theme and your slides into the finished deck, embedding images and whatever the theme brings |
 | `scripts/check.mjs` | Opens the finished deck in a browser and reports slides that are too full, missing images and errors |
-| `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all ten with a picker) |
+| `samples/<id>.html` | A finished deck in each theme, for reference (`samples/index.html` has all sixteen with a picker) |
 
 ## Workflow
 
@@ -36,18 +37,26 @@ Before writing any HTML, write the plan as a short list: slide number, layout, h
 
 ### 3. Ask for a theme
 
-Read `styles.md`. Offer the ten themes with their one-line descriptions, plus "custom". Say which one or two you would pick for this content and why, in a sentence. Wait for the answer.
+Read `styles.md`. Offer the sixteen themes with their one-line descriptions, plus "custom". Say which one or two you would pick for this content and why, in a sentence. Wait for the answer.
 
-1. **Brutalist Monochrome** — pure black and white, huge condensed type, hard cuts
-2. **Editorial Serif** — salmon newsprint and cobalt ink, set like a magazine
-3. **Terminal Retro** — green phosphor terminal with a status bar and typed headlines
-4. **Sunset Magazine** — grainy dusk sky, serif italics, soft white cards
-5. **Midnight Galaxy** — deep space, slow aurora, thin type on glass
-6. **Spec Sheet** — grey hardware manual, safety orange, dot-matrix numbers
-7. **Riso Print** — overprinted blue, pink and yellow, stuck on like stickers
-8. **Blueprint** — cyanotype drafting grid, dimension lines, title block
-9. **Anamorphic** — letterboxed film frame, teal and amber grade, lens flare
-10. **Metro Line** — transit signage, a coloured line per section, route-map progress
+1. **Deep End** (`pool`): a swimming pool seen from above; the talk swims from 0.9 metres to 3.8
+2. **Marbled Paper** (`marble`): hand-marbled book paper; the letters of the title are the drops of ink
+3. **Glass Plate** (`plate`): an astronomer's glass negative; real stars, marked up in pen
+4. **Pattern Sheet** (`pattern`): the big sheet in a sewing magazine; each part is a line you follow
+5. **Sports Hall** (`hall`): the floor of a school sports hall, drawn to scale in metres
+6. **Sugar Paper** (`sugar`): coloured paper fading in the sun; the words are what stayed
+7. **Riso Print** (`riso`): overprinted blue, pink and yellow, stuck on like stickers
+8. **Brutalist Monochrome** (`brutalist`): pure black and white, huge condensed type, hard cuts
+9. **Editorial Serif** (`editorial`): salmon newsprint and cobalt ink, set like a magazine
+10. **Metro Line** (`metro`): transit signage, a coloured line per section, route-map progress
+11. **Spec Sheet** (`spec`): grey hardware manual, safety orange, dot-matrix numbers
+12. **Sunset Magazine** (`sunset`): grainy dusk sky, serif italics, soft white cards
+13. **Blueprint** (`blueprint`): cyanotype drafting grid, dimension lines, title block
+14. **Terminal Retro** (`terminal`): green phosphor terminal with a status bar and typed headlines
+15. **Midnight Galaxy** (`galaxy`): deep space, slow aurora, thin type on glass
+16. **Anamorphic** (`anamorphic`): letterboxed film frame, teal and amber grade, lens flare
+
+The first six also draw: they build a picture around the words of each slide. They need Node to assemble (step 5). If the source isn't written in the Latin alphabet, read "Languages" in `styles.md` before you recommend one.
 
 For a custom look, follow "Writing your own theme" in `styles.md`.
 
@@ -71,9 +80,13 @@ node <this-skill-dir>/scripts/assemble.mjs \
 
 Write image paths in the slides exactly as the markdown has them. The script finds them from the `--assets` folder and embeds them in the deck, so it stays one file that can be moved or emailed. If an image can't be found, the script prints a warning and the slide shows a labelled placeholder; carry on, and tell the user in your report.
 
+If the talk isn't in English, add `--lang <code>`, for example `--lang nl`. Screen readers then read it in the right language, long words can break where a column is narrow, and Deep End writes its depth mark in it.
+
 Delete the temporary slides file afterwards.
 
-**If Node is not available**, assemble by hand. Copy `template.html` to the output path with a shell copy (do not retype it), then use Edit to replace the five markers:
+**If Node is not available**, assemble by hand. This works for the ten themes that are only CSS (`riso`, `brutalist`, `editorial`, `metro`, `spec`, `sunset`, `blueprint`, `terminal`, `galaxy`, `anamorphic`). The six that draw bring scripts, and some a typeface, that only the assembler can embed; if the user chose one of those, say so and offer the closest of the ten.
+
+Copy `template.html` to the output path with a shell copy (do not retype it), then use Edit to replace the five markers:
 
 | Marker | Replace with |
 |---|---|
@@ -82,6 +95,8 @@ Delete the temporary slides file afterwards.
 | the `<!-- __FONT_LINK__ ... -->` comment | the `<link ...>` line from the header of `themes/<id>.css` |
 | the `/* __THEME_CSS__ ... */` comment | the entire contents of `themes/<id>.css` |
 | the `<!-- __SLIDES__ ... -->` comment | your slide sections |
+
+The `<!-- __THEME_SCRIPT__ ... -->` comment near the end can stay as it is.
 
 Nothing embeds images on this path, so write each image path relative to the output file (a source's `./images/a.png` becomes `../images/a.png` in `./slides/`).
 

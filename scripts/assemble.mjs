@@ -14,7 +14,7 @@
 //
 // Images with a relative src are embedded in the deck, so it stays one file that can be
 // moved or emailed. Images that can't be found are listed as warnings and show a
-// placeholder in the deck.
+// placeholder in the deck. The same goes for the typefaces and scripts of themes that draw.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,14 +45,46 @@ export function embedImages(slides, assets = process.cwd()) {
   return { html, missing };
 }
 
+/* A theme is one CSS file. Its header comment names the theme and its fonts link. A theme that
+   draws also names its own typefaces and scripts there, as paths next to the CSS file:
+     embed:   "Family" file.woff2     always put in the deck
+     accents: "Family" file.woff2     put in the deck only when the slides use accented letters
+     script:  a.js b.js               put in the deck in this order, then started                */
+const ACCENTED = /[\u00a1\u00a2\u00a4-\u00af\u00b1-\u00b6\u00b8-\u017f\u0218-\u021b\u1e9e\u201a\u201e]|&(?!amp|lt|gt|quot|apos|nbsp|[lr]arr|[mn]dash|hellip|[lr][sd]quo|times|minus|middot|bull|deg|euro|pound)[a-z]+;/i;
+const ACCENT_RANGE = 'U+A1-A2, U+A4-AF, U+B1-B6, U+B8-17F, U+218-21B, U+1E9E, U+201A, U+201E';
+
+export function readTheme(theme, slides = '') {
+  const own = /\.css$/i.test(theme) && existsSync(theme);   // a folder called "pool" in the project is not a theme
+  const file = own ? resolve(theme) : join(root, 'themes', `${theme.replace(/\.css$/i, '')}.css`);
+  if (!existsSync(file)) throw new Error(`Unknown theme "${theme}". Available: ${themeIds().join(', ')}`);
+  const css = readFileSync(file, 'utf8').trim();
+  const header = (css.match(/^\/\*[^]*?\*\//) || [''])[0];
+  const lines = key => [...header.matchAll(new RegExp(`^\\s*${key}:\\s*(.+?)\\s*$`, 'gm'))].map(match => match[1]);
+  const near = path => {
+    const found = join(dirname(file), path);
+    if (!existsSync(found)) throw new Error(`${file} asks for ${path}, which does not exist`);
+    return found;
+  };
+  const id = (lines('id')[0] || '').match(/^[\w-]+/)?.[0];
+  const link = (header.match(/<link[^>]+>/) || [])[0];
+  if (!id) throw new Error(`${file} has no "id:" line in its header comment`);
+  if (!link) throw new Error(`${file} has no fonts <link> in its header comment`);
+  const face = (line, range) => {
+    const [, family, path] = line.match(/^"([^"]+)"\s+(\S+)/) || [];
+    if (!path) throw new Error(`${file}: can't read this font line: ${line}`);
+    const data = readFileSync(near(path)).toString('base64');
+    return `@font-face { font-family: '${family}'; font-display: block; ${range ? `unicode-range: ${range}; ` : ''}src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
+  };
+  const faces = [...lines('embed').map(line => face(line)), ...(ACCENTED.test(slides) ? lines('accents').map(line => face(line, ACCENT_RANGE)) : [])];
+  const scripts = lines('script').flatMap(line => line.split(/\s+/)).map(near);
+  return { id, name: lines('name')[0] || id, css, link, faces, scripts };
+}
+
+export const scriptTags = (files, start) => [...files.map(file => `<script>\n${readFileSync(file, 'utf8').trim()}\n</script>`), `<script>FP.use(${JSON.stringify(start)});</script>`].join('\n');
+
+/* Give a list of themes and the deck carries them all and opens in the first; scripts/build-demo.mjs does that. */
 export function assemble({ theme, title, slides, lang = 'en' }) {
-  const themeFile = existsSync(theme) ? resolve(theme) : join(root, 'themes', `${theme}.css`);
-  if (!existsSync(themeFile)) throw new Error(`Unknown theme "${theme}". Available: ${themeIds().join(', ')}`);
-  const css = readFileSync(themeFile, 'utf8').trim();
-  const id = (css.match(/^\s*id:\s*([\w-]+)/m) || [])[1];
-  const link = (css.match(/<link[^>]+>/) || [])[0];
-  if (!id) throw new Error(`${themeFile} has no "id:" line in its header comment`);
-  if (!link) throw new Error(`${themeFile} has no fonts <link> in its header comment`);
+  const themes = [theme].flat().map(one => readTheme(one, slides)), { id, link } = themes[0], scripts = [...new Set(themes.flatMap(one => one.scripts))];
   if (!/<section[^>]+class="[^"]*\bslide\b/.test(slides)) throw new Error('The slides file has no <section class="slide ..."> elements');
 
   let html = readFileSync(join(root, 'template.html'), 'utf8');
@@ -63,8 +95,9 @@ export function assemble({ theme, title, slides, lang = 'en' }) {
   fill(/<html lang="en" data-theme="__THEME_ID__">/, `<html lang="${lang}" data-theme="${id}">`, 'theme id');
   fill(/<title>__DECK_TITLE__<\/title>/, `<title>${escapeHtml(title)}</title>`, 'title');
   fill(/<!-- __FONT_LINK__[^]*?-->/, link, 'font link');
-  fill(/\/\* __THEME_CSS__[^]*?\*\//, css, 'theme CSS');
+  fill(/\/\* __THEME_CSS__[^]*?\*\//, themes.map(one => [...one.faces, one.css].join('\n')).join('\n\n'), 'theme CSS');
   fill(/<!-- __SLIDES__[^]*?-->/, slides.trim(), 'slides');
+  fill(/<!-- __THEME_SCRIPT__[^]*?-->\n/, scripts.length ? `${scriptTags(scripts, id)}\n` : '', 'theme script');
   return html;
 }
 

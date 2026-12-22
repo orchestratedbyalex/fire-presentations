@@ -220,6 +220,7 @@
   [data-theme="anamorphic"] .slide--image.is-flip .media { margin-block: calc(var(--inset) * -1); }
   [data-theme="anamorphic"] .media svg { stroke-width: 1.4; }
   [data-theme="anamorphic"] .media figcaption { background: rgba(0, 0, 0, 0.7); color: var(--fg); }
+  [data-theme="anamorphic"] .slide--image.is-full figcaption { top: calc(var(--bar) + var(--u) * 1.6); }
 
   /* Title cards fade up while their tracking settles. */
   [data-theme="anamorphic"] :is(.slide__display)[data-r] { opacity: 0; transform: none; clip-path: none; letter-spacing: 0.5em; filter: blur(calc(var(--u) * 0.5)); }
@@ -266,5 +267,6 @@
   @media screen and (max-aspect-ratio: 5/6) {
     [data-theme="anamorphic"] .slide--hero .slide__lede { font-size: calc(var(--u) * 2); }
     [data-theme="anamorphic"] .slide--hero .slide__lede code { font-size: 0.56em; }
+    [data-theme="anamorphic"] .slide--image:not(.is-full) .media { margin-bottom: 0; }
   }
 }

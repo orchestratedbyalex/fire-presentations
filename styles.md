@@ -1,59 +1,76 @@
 # Themes
 
-Ten themes. Each lives in `themes/<id>.css` as one self-contained block: a header comment with the Google Fonts link, a set of variables, and the CSS that gives the theme its character. The slide markup never changes between themes, so switching is a matter of swapping that one block.
+Sixteen themes. The slide markup never changes between them, so the same slides work in every one.
 
 A theme is more than a palette. Each one has an idea that shapes how lists, cards, numbers and the deck frame are drawn. Pick by the idea, not the colour.
 
+**Six themes that draw.** Each has a small script that builds a picture around the words of every slide. Four of them bring a typeface made for the theme. None has a deck frame: each shows progress in its own way. Assemble them with `scripts/assemble.mjs`.
+
 | # | Theme | id | In one line | Works well for |
 |---|---|---|---|---|
-| 1 | Brutalist Monochrome | `brutalist` | Pure black and white, huge condensed type, hard cuts | Manifestos, keynotes, opinionated technical talks |
-| 2 | Editorial Serif | `editorial` | Salmon newsprint and cobalt ink, set like a magazine | Essays, research, design reviews, anything with an argument |
-| 3 | Terminal Retro | `terminal` | Green phosphor terminal with a status bar and typed headlines | CLI tools, infrastructure, security, developer tooling |
-| 4 | Sunset Magazine | `sunset` | Grainy dusk sky, serif italics, soft white cards | Brand and product stories, community talks, workshops |
-| 5 | Midnight Galaxy | `galaxy` | Deep space, slow aurora, thin type on glass | AI and research talks, vision decks, launches |
-| 6 | Spec Sheet | `spec` | Grey hardware manual, safety orange, dot-matrix numbers | Product specs, engineering reviews, metrics-heavy decks |
+| 1 | Deep End | `pool` | A swimming pool seen from above; the talk swims from 0.9 metres to 3.8 | Strategy, deep dives, product stories, talks that go somewhere |
+| 2 | Marbled Paper | `marble` | Hand-marbled book paper; the letters of the title are the drops of ink | Books, research, culture and craft, anything told as a story |
+| 3 | Glass Plate | `plate` | An astronomer's glass negative; real stars, marked up in pen | Research, data, discoveries, investigations |
+| 4 | Pattern Sheet | `pattern` | The big sheet in a sewing magazine; each part is a line you follow | Making things: product, process, craft, workshops |
+| 5 | Sports Hall | `hall` | The floor of a school sports hall, drawn to scale in metres | Kick-offs, team talks, strategy, sport, education |
+| 6 | Sugar Paper | `sugar` | Coloured paper fading in the sun; the words are what stayed | Education, community, culture, workshops |
+
+**Ten themes in plain CSS.** Each is one self-contained block in `themes/<id>.css`: a header comment with the Google Fonts link, a set of variables, and the CSS that gives the theme its character.
+
+| # | Theme | id | In one line | Works well for |
+|---|---|---|---|---|
 | 7 | Riso Print | `riso` | Overprinted blue, pink and yellow, stuck on like stickers | Creative work, meetups, education, anything playful |
-| 8 | Blueprint | `blueprint` | Cyanotype drafting grid, dimension lines, title block | Architecture and systems design, roadmaps, planning |
-| 9 | Anamorphic | `anamorphic` | Letterboxed film frame, teal and amber grade, lens flare | Storytelling, case studies, launch films, closing keynotes |
+| 8 | Brutalist Monochrome | `brutalist` | Pure black and white, huge condensed type, hard cuts | Manifestos, keynotes, opinionated technical talks |
+| 9 | Editorial Serif | `editorial` | Salmon newsprint and cobalt ink, set like a magazine | Essays, research, design reviews, anything with an argument |
 | 10 | Metro Line | `metro` | Transit signage, a coloured line per section, route-map progress | Onboarding, process and how-to talks, multi-part workshops |
+| 11 | Spec Sheet | `spec` | Grey hardware manual, safety orange, dot-matrix numbers | Product specs, engineering reviews, metrics-heavy decks |
+| 12 | Sunset Magazine | `sunset` | Grainy dusk sky, serif italics, soft white cards | Brand and product stories, community talks, workshops |
+| 13 | Blueprint | `blueprint` | Cyanotype drafting grid, dimension lines, title block | Architecture and systems design, roadmaps, planning |
+| 14 | Terminal Retro | `terminal` | Green phosphor terminal with a status bar and typed headlines | CLI tools, infrastructure, security, developer tooling |
+| 15 | Midnight Galaxy | `galaxy` | Deep space, slow aurora, thin type on glass | AI and research talks, vision decks, launches |
+| 16 | Anamorphic | `anamorphic` | Letterboxed film frame, teal and amber grade, lens flare | Storytelling, case studies, launch films, closing keynotes |
+
+## Languages
+
+Every theme covers English and the other languages of western Europe. The typefaces made for Deep End, Pattern Sheet, Sports Hall and Sugar Paper also have the accented letters of central Europe, the Nordic and Baltic countries and Turkish, but nothing outside the Latin alphabet. For Cyrillic or Greek, pick Marbled Paper: its typeface has both. Glass Plate has Cyrillic headlines, but its handwriting doesn't.
 
 ## What each theme does
 
-### 1. Brutalist Monochrome · `brutalist`
+### 1. Deep End · `pool`
 
-No accent colour at all: only `#000` and `#fff`. One family, Archivo, pushed to both ends of its width axis, ultra-condensed for anything loud and expanded for anything small. Emphasis is inversion (a black box with white type). Title slides hang from one heavy rule. Nothing fades; type arrives in a stepped shutter.
+A swimming pool seen from above. The first slide is 0.9 metres deep and the last one 3.8; the water darkens as you go, and the depth is painted on the pool edge. Headlines are tiled into the floor in a mosaic typeface, so the water bends them. Everything on the surface floats: a lane rope divides a comparison, each step is a numbered buoy, cards are kickboards, bullets are floats. The water moves when a slide arrives and then settles. On part slides somebody swims past.
 
-*Fonts:* Archivo (variable width and weight).
+*Fonts:* Lido Tile (made for this theme), Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono.
 
-### 2. Editorial Serif · `editorial`
+### 2. Marbled Paper · `marble`
 
-A printed magazine. Salmon newsprint, blue-black ink and cobalt as the second colour; covers and section openers are printed solid cobalt. Newsreader sets everything, with old-style figures and italics used the way a magazine uses them. Cards become columns divided by hairlines, section numbers are large italic numerals, and the deck frame is a running head and folio.
+Hand-marbled paper, the kind inside old books. The letters of the deck's title are the drops of ink, so every deck gets a paper of its own. The comb is pulled a little further on every slide, and the pattern is finished on the last one. Title and part slides are bound books with a paper label, big figures are cut out of the sheet, and statements are pasted on line by line. The agenda is a pile of books: write how many minutes each part takes and its spine gets that thick. The pages still to be turned show how far the talk has got.
 
-*Fonts:* Newsreader, Schibsted Grotesk, IBM Plex Mono.
+*Fonts:* Bona Nova, Cutive Mono.
 
-### 3. Terminal Retro · `terminal`
+### 3. Glass Plate · `plate`
 
-A working terminal rather than a neon poster. The deck frame is a tmux-style status bar, cards are panes with their tag set into the border, comparisons are shown as a diff (`-` in amber, `+` in green), and headlines type themselves out in VT323 with a block cursor. Green phosphor for text, amber for whatever is active, faint scanlines over everything.
+For a century astronomers photographed the sky on sheets of glass and read the negatives: black stars on silver grey, marked up in ink. Every bright star here is where it is in the real sky. The number of steps on a slide decides which constellation carries them: Orion's belt for three, the Scorpion from head to sting for four, Cassiopeia for five. A comparison is two plates of the same place with the new star circled, a timeline is a long exposure, and a small whole number is shown as that many stars in the eyepiece. Remarks are handwritten and emphasis is circled.
 
-*Fonts:* VT323, JetBrains Mono.
+*Fonts:* Old Standard TT, La Belle Aurore, Cutive Mono.
 
-### 4. Sunset Magazine · `sunset`
+### 4. Pattern Sheet · `pattern`
 
-The last hour of light. Title slides are a grainy dusk-to-peach sky with the sun low on the horizon; inside pages are warm paper with soft white cards and pill-shaped labels. Instrument Serif sets every headline, and its italic takes over on section openers and quotes.
+The big folded sheet in a sewing magazine, with every size of every piece printed on top of each other, where you follow one line through the tangle. Each part of the talk has its own line. The agenda is the key to them, and every slide of a part is drawn with its line. Cards are pockets, steps are pieces basted together with one thread, a comparison is the two halves of a bodice, and figures are read off a tape measure. Headlines come in several sizes at once, like the pieces. The tape along the bottom is the progress bar.
 
-*Fonts:* Instrument Serif, Instrument Sans, JetBrains Mono.
+*Fonts:* Nested (made for this theme from Jost), Jost, Atkinson Hyperlegible Mono.
 
-### 5. Midnight Galaxy · `galaxy`
+### 5. Sports Hall · `hall`
 
-Deep space, lit from far away. Title slides carry a slowly drifting aurora and a single orbit with a planet on it; everything else is glass over a quiet starfield. Sora is set thin and large, small print reads like telemetry, and big type resolves out of a blur as if focus were being pulled.
+The floor of a school gym. The lines are one drawing to scale: a basketball court, a handball court, a volleyball court and three badminton courts on top of each other. Every slide is another spot on that floor, and each part of the talk is played in another hall. Statements stand in the centre circle, figures are on shirts, steps are a play, cards are gym mats, and headlines are laid with strips of floor tape. One lap around the screen is the length of the talk.
 
-*Fonts:* Sora, Martian Mono.
+*Fonts:* Hall Tape (made for this theme), Libre Franklin, Atkinson Hyperlegible Mono.
 
-### 6. Spec Sheet · `spec`
+### 6. Sugar Paper · `sugar`
 
-The manual that ships in the box with good hardware. Anodised grey, black hairlines, one safety orange, and orange floods for title slides. Numbers are set in Doto, a dot-matrix face. Every measure of progress is a ruler: stats sit under tick marks, the timeline is a scale, and the progress bar is graduated.
+The coloured paper on a classroom wall, which fades in the sun except where something was pinned on top. Nothing is printed here: a slide arrives in its fresh colour, the sun bleaches it, and the words are what stayed. Each part has its own colour. The rosettes are folded and cut with the letters of the slide's own title, the steps show how to fold one, a timeline is a paper chain, and a patch of sunlight crosses the wall as the talk goes on.
 
-*Fonts:* Geist, Geist Mono, Doto.
+*Fonts:* Schoolroom (made for this theme), Andika, Atkinson Hyperlegible Mono.
 
 ### 7. Riso Print · `riso`
 
@@ -61,17 +78,17 @@ A two-drum risograph zine. There is no black: everything is printed in blue, flu
 
 *Fonts:* Bricolage Grotesque, Space Mono.
 
-### 8. Blueprint · `blueprint`
+### 8. Brutalist Monochrome · `brutalist`
 
-An engineering drawing. Cyanotype blue with a two-weight drafting grid, condensed capitals for lettering, and one pencil yellow for annotations. Titles are measured with dimension lines, cards are lettered detail views, the preferred side of a comparison is hatched, and the deck frame is the drawing's title block. Section openers flip to a whiteprint.
+No accent colour at all: only `#000` and `#fff`. One family, Archivo, pushed to both ends of its width axis, ultra-condensed for anything loud and expanded for anything small. Emphasis is inversion (a black box with white type). Title slides hang from one heavy rule. Nothing fades; type arrives in a stepped shutter.
 
-*Fonts:* Barlow Condensed, Barlow, IBM Plex Mono.
+*Fonts:* Archivo (variable width and weight).
 
-### 9. Anamorphic · `anamorphic`
+### 9. Editorial Serif · `editorial`
 
-A deck that looks like a film. Every slide is letterboxed, the picture is graded teal in the shadows and amber in the light, and title cards carry a blue anamorphic flare. Titles are wide-tracked capitals in Jost; everything under them is Cormorant Garamond, with the cover's lede set like a subtitle. Sections are chapter cards with roman numerals, and film grain flickers over the frame.
+A printed magazine. Salmon newsprint, blue-black ink and cobalt as the second colour; covers and section openers are printed solid cobalt. Newsreader sets everything, with old-style figures and italics used the way a magazine uses them. Cards become columns divided by hairlines, section numbers are large italic numerals, and the deck frame is a running head and folio.
 
-*Fonts:* Jost, Cormorant Garamond, IBM Plex Mono.
+*Fonts:* Newsreader, Schibsted Grotesk, IBM Plex Mono.
 
 ### 10. Metro Line · `metro`
 
@@ -79,9 +96,45 @@ Transit signage. Title slides are black station signs, every section rides its o
 
 *Fonts:* Overpass, Overpass Mono.
 
+### 11. Spec Sheet · `spec`
+
+The manual that ships in the box with good hardware. Anodised grey, black hairlines, one safety orange, and orange floods for title slides. Numbers are set in Doto, a dot-matrix face. Every measure of progress is a ruler: stats sit under tick marks, the timeline is a scale, and the progress bar is graduated.
+
+*Fonts:* Geist, Geist Mono, Doto.
+
+### 12. Sunset Magazine · `sunset`
+
+The last hour of light. Title slides are a grainy dusk-to-peach sky with the sun low on the horizon; inside pages are warm paper with soft white cards and pill-shaped labels. Instrument Serif sets every headline, and its italic takes over on section openers and quotes.
+
+*Fonts:* Instrument Serif, Instrument Sans, JetBrains Mono.
+
+### 13. Blueprint · `blueprint`
+
+An engineering drawing. Cyanotype blue with a two-weight drafting grid, condensed capitals for lettering, and one pencil yellow for annotations. Titles are measured with dimension lines, cards are lettered detail views, the preferred side of a comparison is hatched, and the deck frame is the drawing's title block. Section openers flip to a whiteprint.
+
+*Fonts:* Barlow Condensed, Barlow, IBM Plex Mono.
+
+### 14. Terminal Retro · `terminal`
+
+A working terminal rather than a neon poster. The deck frame is a tmux-style status bar, cards are panes with their tag set into the border, comparisons are shown as a diff (`-` in amber, `+` in green), and headlines type themselves out in VT323 with a block cursor. Green phosphor for text, amber for whatever is active, faint scanlines over everything.
+
+*Fonts:* VT323, JetBrains Mono.
+
+### 15. Midnight Galaxy · `galaxy`
+
+Deep space, lit from far away. Title slides carry a slowly drifting aurora and a single orbit with a planet on it; everything else is glass over a quiet starfield. Sora is set thin and large, small print reads like telemetry, and big type resolves out of a blur as if focus were being pulled.
+
+*Fonts:* Sora, Martian Mono.
+
+### 16. Anamorphic · `anamorphic`
+
+A deck that looks like a film. Every slide is letterboxed, the picture is graded teal in the shadows and amber in the light, and title cards carry a blue anamorphic flare. Titles are wide-tracked capitals in Jost; everything under them is Cormorant Garamond, with the cover's lede set like a subtitle. Sections are chapter cards with roman numerals, and film grain flickers over the frame.
+
+*Fonts:* Jost, Cormorant Garamond, IBM Plex Mono.
+
 ## Using a theme
 
-`scripts/assemble.mjs --theme <id>` does all of this for you. By hand:
+`scripts/assemble.mjs --theme <id>` does all of this for you, and it is the only way for the six themes that draw. The other ten can also be put in by hand:
 
 1. Set `data-theme="<id>"` on the `<html>` element.
 2. Paste the `<link>` from the theme file's header into `<head>`, replacing the font-link marker.
@@ -98,7 +151,7 @@ Every theme sets its colours and type through variables on `[data-theme="<id>"]`
 [data-theme="spec"] { --accent: #0057ff; --feature-bg: #0057ff; }
 ```
 
-Change variables rather than writing new selectors wherever you can.
+Change variables rather than writing new selectors wherever you can. The themes that draw take most of their colours from their own variables, listed at the top of each file.
 
 ## Writing your own theme
 
@@ -146,5 +199,7 @@ Useful hooks:
 - If a page changes the theme or a slide's content while it is open, dispatch a `deck:refresh` event on `document` and the engine re-reads the colours and refits the slides.
 
 Keep decoration inside each slide (pseudo-elements, backgrounds) rather than in fixed overlays, so it also shows in the overview and in the PDF.
+
+**4. A drawing, if the idea needs one.** When CSS alone can't carry the idea, a theme can have a script that draws around the words of each slide, and typefaces of its own. Two more lines in the header are enough to bring them along: `script:` and `embed:`. [`drawing/README.md`](drawing/README.md) explains how, with a small example to start from.
 
 When the user gives only a few preferences, ask for what you need: a background, a text colour, one accent, the feel of the type (serif, sans, mono, condensed), and sharp or soft corners. Then name the idea back to them in a sentence before building it.
