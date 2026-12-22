@@ -1832,7 +1832,7 @@
       .statement { font-size: calc(var(--u) * min(5.4, 44 / var(--len, 9)) * var(--big, 1)); }
       .quote p { font-size: calc(var(--u) * min(5.4, 42 / var(--len, 9)) * var(--big, 1)); }
       .slide--hero, .slide--hero:has(.slide__lede code), .slide--divider { display: flex; }
-      .slide--hero .slide__display { margin-bottom: auto; }
+      .slide--hero .slide__display { align-self: auto; margin-bottom: auto; }
       .slide--hero .slide__lede { margin: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 10); order: 2; }
       .slide--hero .slide__meta { order: 1; }
       .slide--hero:has(.slide__lede code) .slide__lede { justify-self: auto; margin: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 10); }
@@ -4753,9 +4753,11 @@
      16:9 stage, so a deck fits the same way on a tall laptop screen, a projector and a PDF page. */
   const TEXT = 'h1, h2, h3, h4, p, li, pre, td, th, blockquote, figcaption, strong, small, b, dt, dd';
   const tooWide = node => node.scrollWidth > node.clientWidth + 1;
+  const sticksOut = (node, slide) => { const box = node.getBoundingClientRect(), stage = slide.getBoundingClientRect(); return box.left < stage.left - 1 || box.right > stage.right + 1; };
   const tableTooWide = table => { const box = table.parentElement, { paddingLeft, paddingRight } = getComputedStyle(box); return table.offsetWidth > box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 2; };
   const overflows = (slide, limit) =>
-    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide);
+    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide) ||
+    [...slide.querySelectorAll('.slide__display, .slide__title, .statement, .quote p')].some(node => sticksOut(node, slide));
   const fontsIn = () => [...(document.fonts || [])].filter(face => face.status === 'loaded').length;
   let fontsAtFit = 0;
   function fit() {

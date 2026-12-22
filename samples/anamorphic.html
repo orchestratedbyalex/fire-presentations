@@ -1779,9 +1779,11 @@
      16:9 stage, so a deck fits the same way on a tall laptop screen, a projector and a PDF page. */
   const TEXT = 'h1, h2, h3, h4, p, li, pre, td, th, blockquote, figcaption, strong, small, b, dt, dd';
   const tooWide = node => node.scrollWidth > node.clientWidth + 1;
+  const sticksOut = (node, slide) => { const box = node.getBoundingClientRect(), stage = slide.getBoundingClientRect(); return box.left < stage.left - 1 || box.right > stage.right + 1; };
   const tableTooWide = table => { const box = table.parentElement, { paddingLeft, paddingRight } = getComputedStyle(box); return table.offsetWidth > box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 2; };
   const overflows = (slide, limit) =>
-    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide);
+    slide.getBoundingClientRect().height > limit || [...slide.querySelectorAll(TEXT)].some(tooWide) || [...slide.querySelectorAll('.table')].some(tableTooWide) ||
+    [...slide.querySelectorAll('.slide__display, .slide__title, .statement, .quote p')].some(node => sticksOut(node, slide));
   const fontsIn = () => [...(document.fonts || [])].filter(face => face.status === 'loaded').length;
   let fontsAtFit = 0;
   function fit() {

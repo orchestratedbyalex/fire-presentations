@@ -200,7 +200,7 @@
       .statement { font-size: calc(var(--u) * min(5.4, 44 / var(--len, 9)) * var(--big, 1)); }
       .quote p { font-size: calc(var(--u) * min(5.4, 42 / var(--len, 9)) * var(--big, 1)); }
       .slide--hero, .slide--hero:has(.slide__lede code), .slide--divider { display: flex; }
-      .slide--hero .slide__display { margin-bottom: auto; }
+      .slide--hero .slide__display { align-self: auto; margin-bottom: auto; }
       .slide--hero .slide__lede { margin: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 10); order: 2; }
       .slide--hero .slide__meta { order: 1; }
       .slide--hero:has(.slide__lede code) .slide__lede { justify-self: auto; margin: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 10); }
